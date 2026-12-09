@@ -499,6 +499,7 @@ let MODEL = recompute();
 function computePlayerStats(){
   const stats = {};
   STATE.players.forEach(p=>{ stats[p.id] = {apps:0, minutes:0, goals:0, assists:0, yellow:0, red:0, subIn:0, subOut:0, benchUnused:0}; });
+  if(STATE.hasSeasonTotals){for(const p of STATE.players)Object.assign(stats[p.id],p.stats);return stats;}
   STATE.matches.forEach(m=>{
     ['home','away'].forEach(side=>{
       const arr = (m.lineup && m.lineup[side]) || [];
@@ -1006,7 +1007,18 @@ function playerIdentityKey(playerId, name){
   }
   return 'id:'+zh+'|'+en;
 }
+function seasonRanks(field){
+  const groups=new Map();
+  for(const p of STATE.players){
+    const n=p.stats?.[field]||0;if(!n)continue;
+    const key=JSON.stringify([p.nameZh,p.nameEn||'']);
+    const row=groups.get(key)||{name:p.nameZh,team:p.team,playerId:p.id,count:0};
+    row.count+=n;groups.set(key,row);
+  }
+  return [...groups.values()].sort((a,b)=>b.count-a.count||a.name.localeCompare(b.name,'zh-Hant'));
+}
 function computeLeagueLeaders(){
+  if(STATE.hasSeasonTotals)return {scorers:seasonRanks('goals').slice(0,5),assists:seasonRanks('assists').slice(0,5),mvps:[]};
   // 依「中文名＋英文名」身分彙總全聯賽入球、助攻與全場 MVP，轉會不再拆成兩人。
   const goalAgg = {}, assistAgg = {}, mvpAgg = {};
   function bump(agg, key, entry){
@@ -1122,6 +1134,7 @@ function renderManagerCard(teamName){
   metaEl.innerHTML = parts.length ? parts.join('<span class="sep">·</span>') : '（未填寫其他資料）';
 }
 function disciplineAndTimeRanks(matches){
+ if(STATE.hasSeasonTotals)return {Red:seasonRanks('red'),Yellow:seasonRanks('yellow'),Minutes:seasonRanks('minutes')};
  const agg=new Map();
  for(const m of matches){
   const yellows=new Map();
@@ -1558,9 +1571,9 @@ function renderPager(containerId, page, totalPages, onGo){
 }
 
 function renderPlayersTable(){
-  if(STATE.publicTeamOnly){
+  if(STATE.publicTeamOnly && !STATE.hasSeasonTotals){
     document.getElementById('playerCountHint').textContent='此球季的球員統計尚未發佈';
-    document.getElementById('playersTableBody').innerHTML='<tr><td colspan="13" class="empty">本次已更新球隊及賽事資料，球員統計待發佈。</td></tr>';
+    document.getElementById('playersTableBody').innerHTML='<tr><td colspan="8" class="empty">本次已更新球隊及賽事資料，球員統計待發佈。</td></tr>';
     document.getElementById('playersPager').replaceChildren();populateCompareSelects();return;
   }
   const list = getFilteredSortedPlayers();
@@ -1573,7 +1586,7 @@ function renderPlayersTable(){
 
   const tbody = document.getElementById('playersTableBody');
   if(!pageItems.length){
-    tbody.innerHTML = `<tr><td colspan="14" class="left"><div class="empty">尚無符合條件的球員資料</div></td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="8" class="left"><div class="empty">尚無符合條件的球員資料</div></td></tr>`;
   } else {
     tbody.innerHTML = pageItems.map(p=>{
       const s = PLAYER_STATS_MERGED[p.id] || PLAYER_STATS[p.id] || {apps:0,minutes:0,goals:0,assists:0,yellow:0,red:0,subIn:0,subOut:0,benchUnused:0};
@@ -1583,14 +1596,9 @@ function renderPlayersTable(){
         <td class="left"><div class="playerCell">${avatarHTML(p)}<span class="numTag">${p.number??'–'}</span><span>${esc(p.nameZh)}${p.nameEn?`<br><small style="color:var(--muted-2)">${esc(p.nameEn)}</small>`:''}</span></div></td>
         <td>${miniLogoHTML(p.team)} ${esc(p.team)}</td>
         <td>${posBadgeHTML(p.position)}</td>
-        <td>${p.nationality? esc(p.nationality) : '–'}</td>
-        <td>${age===''?'–':age}</td>
         <td>${s.apps}</td>
         <td>${s.goals}${mergedTip}</td>
         <td>${s.assists}</td>
-        <td>${s.subIn||0}</td>
-        <td>${s.subOut||0}</td>
-        <td>${s.benchUnused||0}</td>
         <td>${s.yellow?`<span class="cardDot y"></span>${s.yellow}`:''} ${s.red?`<span class="cardDot r"></span>${s.red}`:''}${(!s.yellow&&!s.red)?'–':''}</td>
         <td>${s.minutes}'</td>
       </tr>`;

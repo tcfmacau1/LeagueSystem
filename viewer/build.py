@@ -14,10 +14,16 @@ if source.exists():
 else:
     metadata=json.loads((here/'fixtures.json').read_text())
     leagues=metadata['leagues']
+    totals=json.loads((here/'season-totals.json').read_text())
+    for league in leagues:
+        league['players']=totals[league['id']]
 if not leagues:raise ValueError('備份缺少聯賽')
 def digest(data):return hashlib.sha256(data).hexdigest()[:20]
 catalog=[]
 for league in leagues:
+    for i,player in enumerate(league['players']):
+        player['id']=str(i+1)
+    league['hasSeasonTotals']=True
     raw=json.dumps(league,ensure_ascii=False,separators=(',',':')).encode()
     file='season-'+digest(raw)+'.json'
     (out/file).write_bytes(raw)

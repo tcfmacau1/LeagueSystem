@@ -1,31 +1,64 @@
-"""Select the competition fields used by the public v19 views."""
-from datetime import date
+"""Publish match results and season totals with no individual match records."""
+from collections import Counter, defaultdict
+
 def pick(row, fields):
-    return {key:row[key] for key in fields.split() if row.get(key) not in ('',None)}
-def project(l,as_of):
-    result=pick(l,'id country name season seasonEnd teamCount')
-    result['teams']=l['teams']
-    result['zones']=pick(l.get('zones') or {},'promoAuto ucl uel uecl promo relPlay releg')
-    result['deductions']={team:pick(v,'points reason') for team,v in (l.get('deductions') or {}).items()}
-    result['players']=[]
-    for p in l['players']:
-        player=pick(p,'id number nameZh nameEn team position nationality')
-        try:
-            birthday=date.fromisoformat(p['birthDate'])
-            end=date.fromisoformat(l.get('seasonEnd') or as_of[:10])
-            player['age']=end.year-birthday.year-((end.month,end.day)<(birthday.month,birthday.day))
-        except (KeyError,TypeError,ValueError):
-            if isinstance(p.get('age'),int):player['age']=p['age']
-        result['players'].append(player)
-    result['managers']={t:pick(m,'name nameEn playerId nationality age joinDate') for t,m in (l.get('managers') or {}).items()}
+    return {key:row[key] for key in fields.split() if row.get(key) not in ('', None)}
+
+def player_totals(league):
+    rows, ids = [], {}
+    aliases = defaultdict(set)
+    staff = {p['id'] for p in league['players'] if p.get('position') in ('領隊','助教')}
+    for p in league['players']:
+        if p['id'] in staff or not (p.get('nameZh') or p.get('nameEn')):
+            continue
+        i = len(rows)
+        row = pick(p,'nameZh nameEn team position')
+        row.setdefault('nameZh',p.get('nameEn',''))
+        row['stats'] = Counter()
+        rows.append(row)
+        ids[p['id']] = i
+        for name in {row['nameZh'],p.get('nameEn')} - {None,''}:
+            aliases[(row.get('team',''),name)].add(i)
+    def stats(pid,team='',name=''):
+        if pid in staff:return None
+        i = ids.get(pid)
+        if i is None and name:
+            matches=aliases.get((team,name),set())
+            if len(matches)==1:i=next(iter(matches))
+        return rows[i]['stats'] if i is not None else None
+    for match in league['matches']:
+        for side in ('home','away'):
+            for e in (match.get('lineup') or {}).get(side,[]):
+                s=stats(e.get('playerId'),match.get(side),e.get('player') or e.get('name'))
+                if s is None:continue
+                status=e.get('status')
+                if not status or status in ('start','sub'):
+                    s['apps']+=1
+                    s['minutes']+=int(float(e.get('minutes') or 0))
+        for g in match.get('goals',[]):
+            scorer=stats(g.get('playerId'),g.get('team'),g.get('player'))
+            if scorer is not None and g.get('type')!='烏龍球':scorer['goals']+=1
+            assist=stats(g.get('assistId'),g.get('team'),g.get('assist'))
+            if assist is not None:assist['assists']+=1
+        yellows=Counter()
+        for c in match.get('cards',[]):
+            s=stats(c.get('playerId'),c.get('team'),c.get('player'))
+            if s is None:continue
+            if c.get('type')=='黃牌':
+                s['yellow']+=1
+                yellows[id(s)]+=1
+                if yellows[id(s)]==2:s['red']+=1
+            if c.get('type')=='紅牌':s['red']+=1
+    return rows
+
+def project(league,as_of=None):
+    result=pick(league,'id country name season seasonEnd teamCount')
+    result['teams']=league['teams']
+    result['zones']=pick(league.get('zones') or {},'promoAuto ucl uel uecl promo relPlay releg')
+    result['deductions']={team:pick(v,'points reason') for team,v in (league.get('deductions') or {}).items()}
     result['matches']=[]
-    for m in l['matches']:
-        row=pick(m,'id round date time venue home away hg ag htHg htAg homeXg awayXg homePoss awayPoss homeShots awayShots homeSot awaySot homeCorners awayCorners homePasses awayPasses homeSuccPasses awaySuccPasses mvp')
-        row['entryReview']=pick(m.get('entryReview') or {},'profile')
-        tools=m.get('lineupTools') or {}
-        row['lineupTools']={'duration':tools.get('duration',90),'substitutions':[pick(e,'side minute inId outId') for e in tools.get('substitutions',[])]}
-        for key in ('goals','cards'):
-            row[key]=[pick(e,'team playerId player type minute assistId assist') for e in m.get(key,[])]
-        row['lineup']={s:[pick(e,'playerId player name status out minutes pending') for e in (m.get('lineup') or {}).get(s,[])] for s in ('home','away')}
-        result['matches'].append(row)
+    for m in league['matches']:
+        match=pick(m,'id round date time venue home away hg ag htHg htAg homeXg awayXg homePoss awayPoss homeShots awayShots homeSot awaySot homeCorners awayCorners homePasses awayPasses homeSuccPasses awaySuccPasses')
+        result['matches'].append(dict(match,goals=[],cards=[],lineup={}))
+    result.update(publicTeamOnly=True, players=player_totals(league))
     return result
