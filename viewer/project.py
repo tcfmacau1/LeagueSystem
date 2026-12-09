@@ -54,6 +54,8 @@ def player_totals(league):
 def project(league,as_of=None):
     result=pick(league,'id country name season seasonEnd teamCount')
     result['teams']=league['teams']
+    result['logos']={team:image for team,image in (league.get('logos') or {}).items()
+                     if isinstance(image,str) and image.startswith(('data:image/png;base64,','data:image/jpeg;base64,','data:image/webp;base64,','data:image/gif;base64,'))}
     result['zones']=pick(league.get('zones') or {},'promoAuto ucl uel uecl promo relPlay releg')
     result['deductions']={team:pick(v,'points reason') for team,v in (league.get('deductions') or {}).items()}
     result['matches']=[]

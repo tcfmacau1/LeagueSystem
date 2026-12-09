@@ -15,7 +15,9 @@ else:
     metadata=json.loads((here/'fixtures.json').read_text())
     leagues=metadata['leagues']
     totals=json.loads((here/'season-totals.json').read_text())
+    crests=json.loads((here/'club-crests.json').read_text())
     for league in leagues:
+        league['logos']=crests.get(league['id'],{})
         league['players']=totals[league['id']]
 if not leagues:raise ValueError('備份缺少聯賽')
 def digest(data):return hashlib.sha256(data).hexdigest()[:20]
