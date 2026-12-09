@@ -12,7 +12,7 @@ def player_totals(league):
         if p['id'] in staff or not (p.get('nameZh') or p.get('nameEn')):
             continue
         i = len(rows)
-        row = pick(p,'nameZh nameEn team position')
+        row = pick(p,'nameZh nameEn team position number')
         row.setdefault('nameZh',p.get('nameEn',''))
         row['stats'] = Counter()
         rows.append(row)
@@ -51,6 +51,24 @@ def player_totals(league):
             if c.get('type')=='紅牌':s['red']+=1
     return rows
 
+def goal_times(match):
+    """Anonymous scoring-team and minute pairs for the original chart engine."""
+    events=[]
+    for goal in match.get('goals') or []:
+        team=goal.get('team')
+        minute=goal.get('minute')
+        if team not in (match['home'],match['away']) or minute in (None,''):
+            continue
+        try:
+            minute=int(minute)
+        except (ValueError, TypeError):
+            continue
+        if minute<0:continue
+        if goal.get('type')=='烏龍球':
+            team=match['away'] if team==match['home'] else match['home']
+        events.append({'team':team,'minute':minute})
+    return events
+
 def project(league,as_of=None):
     result=pick(league,'id country name season seasonEnd teamCount')
     result['teams']=league['teams']
@@ -61,6 +79,6 @@ def project(league,as_of=None):
     result['matches']=[]
     for m in league['matches']:
         match=pick(m,'id round date time venue home away hg ag htHg htAg homeXg awayXg homePoss awayPoss homeShots awayShots homeSot awaySot homeCorners awayCorners homePasses awayPasses homeSuccPasses awaySuccPasses')
-        result['matches'].append(dict(match,goals=[],cards=[],lineup={}))
+        result['matches'].append(dict(match,goals=goal_times(m),cards=[],lineup={}))
     result.update(publicTeamOnly=True, players=player_totals(league))
     return result

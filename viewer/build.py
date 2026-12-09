@@ -16,9 +16,16 @@ else:
     leagues=metadata['leagues']
     totals=json.loads((here/'season-totals.json').read_text())
     crests=json.loads((here/'club-crests.json').read_text())
+    supplement=json.loads((here/'season-details.json').read_text())
     for league in leagues:
+        detail=supplement[league['id']]
+        for match in league['matches']:
+            match['goals']=[{'team':match[side],'minute':minute}
+                            for side,minute in detail['times'].get(match['id'],[])]
         league['logos']=crests.get(league['id'],{})
         league['players']=totals[league['id']]
+        for player,number in zip(league['players'],detail['numbers'],strict=True):
+            if number is not None:player['number']=number
 if not leagues:raise ValueError('備份缺少聯賽')
 def digest(data):return hashlib.sha256(data).hexdigest()[:20]
 catalog=[]

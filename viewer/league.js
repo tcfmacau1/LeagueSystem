@@ -320,7 +320,7 @@ function recompute(){
       const conceding_team = scoring_team===m.home ? m.away : m.home;
       const minute = Number(g.minute)||0;
       flatGoals.push({ team:g.team, player:g.player, playerId:g.playerId||null, type:g.type, minute, scoring_team, conceding_team, round:m.round });
-      if(g.type!=='烏龍球' && g.team){
+      if(g.type!=='烏龍球' && g.team && g.player){
         if(!teamGoals[g.team]) teamGoals[g.team] = {};
         const label = g.player || '未知球員';
         teamGoals[g.team][label] = (teamGoals[g.team][label]||0) + 1;
@@ -414,6 +414,14 @@ function recompute(){
     const last5m = tm.slice(-5);
     const recent = last10m.slice().reverse();
     const nxt = upcomingByTeam[t][0] || null;
+    if(STATE.hasSeasonTotals){
+      teamGoals[t]={};teamAssists[t]={};
+      for(const p of getTeamPlayers(t)){
+        for(const [field,totals] of [['goals',teamGoals[t]],['assists',teamAssists[t]]]){
+          const n=p.stats?.[field];if(n)totals[p.nameZh]=(totals[p.nameZh]||0)+n;
+        }
+      }
+    }
     const scorersObj = teamGoals[t] || {};
     const lastObj = teamGoalLast[t] || {};
     const top5 = Object.entries(scorersObj).sort((a,b)=>b[1]-a[1]).slice(0,5).map(([player,g])=>({player,goals:g,last:lastObj[player]||null}));
