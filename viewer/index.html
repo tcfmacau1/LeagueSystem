@@ -1,0 +1,76 @@
+<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0f372e"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><title>足球聯賽數據中心</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f5ed;color:#173a31;font:16px system-ui,sans-serif}header{background:#0f372e;color:white;border-bottom:5px solid #b9e978}.wrap,main{max-width:1100px;margin:auto;padding:24px clamp(15px,4vw,42px)}header .wrap{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}h1{font-size:clamp(24px,4vw,42px);letter-spacing:-.04em;margin:.2em 0}h2{font-size:22px;margin:0 0 14px}small,#status{color:#cadace}label{display:inline-grid;gap:4px;font-size:13px}button,select,input{font:inherit;border:1px solid #bdc9bd;border-radius:8px;padding:9px 13px;background:white;color:#173a31;max-width:100%}button{cursor:pointer}button[aria-current=true],.primary{background:#234e3f;color:white}nav,.filters,.metrics{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:17px}.metrics{display:grid;grid-template-columns:repeat(3,1fr)}.metric,article{background:#fff;border:1px solid #d5ded2;border-radius:12px;padding:clamp(12px,2vw,22px)}.metric strong{display:block;font-size:clamp(24px,4vw,38px);font-variant-numeric:tabular-nums}.metric span{font-size:13px;color:#556b60}.scroll{overflow:auto}table{width:100%;border-collapse:collapse;white-space:nowrap;font-variant-numeric:tabular-nums}th,td{text-align:left;padding:10px;border-bottom:1px solid #e3e8e0}th{background:#f0f4ec;font-size:13px}td:first-child{font-weight:650}summary{cursor:pointer;padding:11px 0;font-weight:650}details{border-bottom:1px solid #dce5da}details p{margin:6px 0 10px}dialog{border:0;border-radius:14px;padding:24px;max-width:90vw}dialog::backdrop{background:#102b2580}footer{font-size:13px;margin:16px 0;color:#576d60}nav button{flex:1;max-width:160px}.form{color:#22724c;letter-spacing:.1em}select{min-height:44px} [hidden]{display:none!important}
+</style>
+<header><div class="wrap"><div><small>足球聯賽數據中心</small><h1 id="title"></h1></div><label>聯賽及球季<select id="league"></select></label></div></header>
+<main><nav aria-label="頁面"><button>總覽</button><button>球員數據</button><button>賽事紀錄</button></nav><div class="metrics" id="metrics"></div><article><h2 id="heading"></h2><div class="filters" id="filters"></div><div id="content"></div></article><footer>資料來源 · __SOURCE__　<span id="sync"></span> <button id="check">檢查更新</button></footer></main>
+<dialog id="promptUpdate"><h2>聯賽數據中心有更新</h2><p>套用最新發佈的版本及資料？</p><button id="apply" class="primary">立即更新</button> <button id="later">稍後</button></dialog>
+<script type="application/json" id="data">__DATA__</script><script>
+const $=id=>document.getElementById(id), leagues=JSON.parse($('data').textContent);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nav=[...document.querySelectorAll('nav button')];
+let page=0,l,team='',sort='goals',search='';
+const keys=['goals','assists','apps','minutes','yellow','red'], labels=['入球','助攻','出場','分鐘','黃牌','紅牌'];
+function options(items){return items.map(([value,name])=>'<option value="'+esc(value)+'">'+esc(name)+'</option>').join('')}
+function table(head,rows){return rows.length?'<div class="scroll"><table><thead><tr>'+head.map(h=>'<th>'+esc(h)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(c=>'<td>'+esc(c)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>':'<p>沒有符合條件的紀錄。</p>'}
+const played=m=>[m.hg,m.ag].every(v=>v!==null&&v!==undefined&&v!=='');
+function standings(){
+ const rows=new Map(l.teams.map(name=>[name,{name,w:0,d:0,l:0,gf:0,ga:0,form:[]}]));
+ for(const m of l.matches.filter(played)){
+  for(const [t,f,a] of [[m.home,+m.hg,+m.ag],[m.away,+m.ag,+m.hg]]){
+   const r=rows.get(t);r.gf+=f;r.ga+=a;
+   if(f>a)r.w++;else if(f<a)r.l++;else r.d++;
+   r.form.push(f>a?'勝':f<a?'負':'和');
+  }
+ }
+ for(const r of rows.values())r.pts=r.w*3+r.d-(l.deductions[r.name]||0);
+ return [...rows.values()].sort((a,b)=>b.pts-a.pts||(b.gf-b.ga)-(a.gf-a.ga)||b.gf-a.gf||a.name.localeCompare(b.name,'zh-Hant'));
+}
+function draw(){
+ const content=$('content');
+ if(page===0){
+  content.innerHTML=table(['排名','球隊','積分','場','勝','和','負','入球','失球','得失差','近五場（舊至新）'],standings().map((r,i)=>[i+1,r.name,r.pts,r.form.length,r.w,r.d,r.l,r.gf,r.ga,r.gf-r.ga,r.form.slice(-5).join(' ')||'—']));return;
+ }
+ if(page===1){
+  const players=l.players.filter(p=>(!team||p.teams.includes(team))&&(p.name+' '+p.en).toLowerCase().includes(search.toLowerCase())).sort((a,b)=>b[sort]-a[sort]||a.name.localeCompare(b.name,'zh-Hant'));
+  content.innerHTML=table(['球員','球隊',...labels],players.map(p=>[p.name,p.teams.join('／'),...keys.map(k=>p[k])]));return;
+ }
+ const matches=l.matches.filter(m=>!team||m.home===team||m.away===team).reverse();
+ content.innerHTML=matches.map(m=>'<details><summary>'+esc(m.date||'日期待定')+'　'+esc(m.home)+'　'+(played(m)?esc(m.hg)+' – '+esc(m.ag):'待賽')+'　'+esc(m.away)+'</summary><p>'+esc([m.round?'第 '+m.round+' 輪':'',m.time,m.venue].filter(Boolean).join(' · '))+'</p>'+ (m.events.length?table(['分鐘','球隊','球員','事件'],m.events.slice().sort((a,b)=>parseInt(a[0])-parseInt(b[0])).map(e=>e.map(v=>v??'—'))):'<p>尚無入球或紅黃牌事件紀錄。</p>')+'</details>').join('')||'<p>沒有賽事紀錄。</p>';
+}
+function render(){
+ l=leagues[Number($('league').value)];$('title').textContent=l.title;
+ nav.forEach((b,i)=>b.setAttribute('aria-current',String(i===page)));
+ $('metrics').innerHTML=[[l.teams.length,'球隊'],[l.matches.filter(played).length,'已賽場次'],[l.players.length,'球員']].map(([n,v])=>'<div class="metric"><strong>'+n+'</strong><span>'+v+'</span></div>').join('');
+ $('heading').textContent=['聯賽積分榜','球員數據','賽事紀錄'][page];
+ $('filters').innerHTML=(page?'<label>球隊<select id="team">'+options([['','全部球隊'],...l.teams.map(t=>[t,t])])+'</select></label>':'')+(page===1?'<label>排序<select id="sort">'+options(keys.map((k,i)=>[k,labels[i]]))+'</select></label><label>搜尋球員<input id="search" type="search"></label>':'');
+ if(page){$('team').value=team;$('team').onchange=e=>{team=e.target.value;draw()}}
+ if(page===1){$('sort').value=sort;$('sort').onchange=e=>{sort=e.target.value;draw()};$('search').value=search;$('search').oninput=e=>{search=e.target.value;draw()}}
+ draw();
+}
+$('league').innerHTML=options(leagues.map((l,i)=>[i,l.title]));
+$('league').onchange=()=>{team='';search='';render()};nav.forEach((b,i)=>b.onclick=()=>{page=i;render()});render();
+const dialog=$('promptUpdate');let reg,declined='',version='',applying=false;
+function offer(){if(!dialog.open&&(!declined||declined!==version))dialog.showModal()}
+async function check(manual=false){
+ try{
+  const res=await fetch('./version.json?t='+Date.now(),{cache:'no-store'});if(!res.ok)throw Error();
+  version=(await res.json()).version;
+  if(manual)declined='';
+  if(version!=='__VERSION__'){await reg?.update();offer()}else $('sync').textContent=manual?'已是最新版本':'';
+ }catch{$('sync').textContent='暫時無法檢查更新'}
+}
+$('later').onclick=()=>{declined=version;dialog.close()};
+$('apply').onclick=async()=>{
+ try{if(reg){await reg.update();const worker=reg.installing;
+ if(worker)await new Promise((resolve,reject)=>{worker.addEventListener('statechange',()=>{if(worker.state==='installed'||worker.state==='activated')resolve();if(worker.state==='redundant')reject()})});
+ if(reg.waiting){applying=true;reg.waiting.postMessage('apply');return}}
+ location.reload()
+ }catch{dialog.close();$('sync').textContent='更新未完成，請再試'}
+};
+if('serviceWorker' in navigator){
+ navigator.serviceWorker.addEventListener('controllerchange',()=>{if(applying)location.reload()});
+ navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(r=>{reg=r;check()}).catch(()=>check());
+}else check();
+$('check').onclick=()=>check(true);setInterval(()=>{if(!document.hidden)check()},60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)check()});window.addEventListener('online',()=>check());
+</script></html>
