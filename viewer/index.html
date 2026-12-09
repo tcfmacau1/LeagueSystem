@@ -1,76 +1,1206 @@
-<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0f372e"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><title>足球聯賽數據中心</title>
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<title>聯賽數據管理系統</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+__CHART__
 <style>
-*{box-sizing:border-box}body{margin:0;background:#f3f5ed;color:#173a31;font:16px system-ui,sans-serif}header{background:#0f372e;color:white;border-bottom:5px solid #b9e978}.wrap,main{max-width:1100px;margin:auto;padding:24px clamp(15px,4vw,42px)}header .wrap{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}h1{font-size:clamp(24px,4vw,42px);letter-spacing:-.04em;margin:.2em 0}h2{font-size:22px;margin:0 0 14px}small,#status{color:#cadace}label{display:inline-grid;gap:4px;font-size:13px}button,select,input{font:inherit;border:1px solid #bdc9bd;border-radius:8px;padding:9px 13px;background:white;color:#173a31;max-width:100%}button{cursor:pointer}button[aria-current=true],.primary{background:#234e3f;color:white}nav,.filters,.metrics{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:17px}.metrics{display:grid;grid-template-columns:repeat(3,1fr)}.metric,article{background:#fff;border:1px solid #d5ded2;border-radius:12px;padding:clamp(12px,2vw,22px)}.metric strong{display:block;font-size:clamp(24px,4vw,38px);font-variant-numeric:tabular-nums}.metric span{font-size:13px;color:#556b60}.scroll{overflow:auto}table{width:100%;border-collapse:collapse;white-space:nowrap;font-variant-numeric:tabular-nums}th,td{text-align:left;padding:10px;border-bottom:1px solid #e3e8e0}th{background:#f0f4ec;font-size:13px}td:first-child{font-weight:650}summary{cursor:pointer;padding:11px 0;font-weight:650}details{border-bottom:1px solid #dce5da}details p{margin:6px 0 10px}dialog{border:0;border-radius:14px;padding:24px;max-width:90vw}dialog::backdrop{background:#102b2580}footer{font-size:13px;margin:16px 0;color:#576d60}nav button{flex:1;max-width:160px}.form{color:#22724c;letter-spacing:.1em}select{min-height:44px} [hidden]{display:none!important}
+:root{
+  --bg:#05070d;
+  --bg-2:#0a0e18;
+  --surface:#0f1420;
+  --surface-2:#151b2b;
+  --line:#232a3d;
+  --text:#f3f5fa;
+  --muted:#8993ab;
+  --muted-2:#5c6580;
+  --accent:#d7ff3f;
+  --accent-ink:#1a2000;
+  --win:#33d19c;
+  --draw:#f5b93d;
+  --loss:#fb5b73;
+  --ucl:#33d19c;
+  --uel:#4d9eff;
+  --uecl:#2dd4bf;
+  --promoauto:#4de3ff;
+  --promo:#b58cff;
+  --relplay:#f5a623;
+  --rel:#fb5b73;
+  --radius:16px;
+  --radius-sm:10px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;
+  min-height:100vh;
+  font-family:'Inter',system-ui,sans-serif;
+  background:
+    radial-gradient(1100px 500px at 85% -10%, rgba(215,255,63,.07), transparent 60%),
+    radial-gradient(900px 500px at -10% 0%, rgba(77,158,255,.08), transparent 55%),
+    var(--bg);
+  color:var(--text);
+  overflow-x:hidden;
+}
+.num{font-family:'Barlow Condensed',sans-serif;font-weight:800;letter-spacing:.01em}
+.eyebrow{
+  font-family:'Barlow Condensed',sans-serif;
+  font-weight:700;
+  font-size:11.5px;
+  letter-spacing:.16em;
+  text-transform:uppercase;
+  color:var(--muted);
+}
+a{color:inherit}
+button{font-family:inherit}
+
+/* ---------- Top bar ---------- */
+.topbar{
+  position:sticky;top:var(--savebar-height,40px);z-index:20;
+  background:rgba(5,7,13,.86);
+  backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--line);
+  padding:10px 16px;
+}
+.topbar-inner{max-width:1080px;margin:0 auto;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.brand{display:flex;flex-direction:column;gap:2px;flex:0 0 auto}
+.brand .mark{font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:17px;letter-spacing:.02em;line-height:1}
+.brand .mark span{color:var(--accent)}
+.brand .meta{font-size:10.5px;color:var(--muted-2)}
+.leagueSelectWrap{position:relative;display:inline-flex;align-items:center;vertical-align:middle}
+.leagueSelect{
+  appearance:none;-webkit-appearance:none;
+  background:#04070c;border:none;color:var(--accent);
+  font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:17px;letter-spacing:.02em;
+  padding:0 16px 0 0;margin:0;cursor:pointer;max-width:150px;
+}
+.leagueSelect option{background:#151b2b;color:var(--text);font-family:'Inter',sans-serif;font-weight:600}
+.leagueSelectWrap::after{
+  content:"";position:absolute;right:2px;top:50%;
+  width:6px;height:6px;border-right:2px solid var(--accent);border-bottom:2px solid var(--accent);
+  transform:translateY(-70%) rotate(45deg);pointer-events:none;
+}
+
+.navTabs{display:flex;gap:4px;margin-left:auto;background:var(--surface-2);border:1px solid var(--line);border-radius:999px;padding:3px;overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%}
+.navTabs::-webkit-scrollbar{display:none}
+.navTabs button{border:none;background:transparent;color:var(--muted);font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:12.5px;letter-spacing:.03em;padding:8px 13px;border-radius:999px;cursor:pointer;white-space:nowrap;flex:0 0 auto}
+.navTabs button.active{background:var(--accent);color:var(--accent-ink)}
+
+.selectWrap{position:relative;flex:0 0 auto;min-width:0;width:100%}
+.selectWrap select{
+  appearance:none;-webkit-appearance:none;
+  background:var(--surface-2);
+  border:1px solid var(--line);
+  color:var(--text);
+  font-family:'Inter',sans-serif;
+  font-weight:600;
+  font-size:14px;
+  padding:9px 34px 9px 14px;
+  border-radius:999px;
+  min-width:150px;
+  width:100%;
+}
+.selectWrap::after{
+  content:"";position:absolute;right:13px;top:50%;
+  width:8px;height:8px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);
+  transform:translateY(-65%) rotate(45deg);pointer-events:none;
+}
+
+/* ---------- Layout ---------- */
+.container{max-width:1080px;margin:0 auto;padding:16px 16px 56px}
+.section{margin-top:16px}
+.section-title{
+  display:flex;align-items:baseline;justify-content:space-between;gap:8px;
+  margin-bottom:10px;
+}
+.section-title h2{
+  font-family:'Barlow Condensed',sans-serif;
+  font-size:15px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;
+  color:var(--muted);margin:0;
+}
+.section-title .hint{font-size:11px;color:var(--muted-2);font-weight:500}
+.card{
+  background:linear-gradient(180deg, var(--surface), var(--surface) 60%, var(--bg-2));
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+  padding:16px;
+}
+
+.pageHead{margin:4px 0 18px}
+.pageHead h1{font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:23px;margin:0 0 4px;letter-spacing:.01em}
+.pageHead p{font-size:12.5px;color:var(--muted);margin:0}
+
+.page{display:none}
+.page.active{display:block}
+
+/* ---------- Hero ---------- */
+.hero{
+  border-radius:var(--radius);
+  border:1px solid var(--line);
+  background:linear-gradient(155deg, var(--surface-2) 0%, var(--surface) 55%, var(--bg-2) 100%);
+  padding:18px 18px 16px;
+  position:relative;
+  overflow:hidden;
+}
+.hero::before{
+  content:"";position:absolute;inset:0;
+  background:radial-gradient(420px 220px at 100% 0%, rgba(215,255,63,.10), transparent 65%);
+  pointer-events:none;
+}
+.hero-top{display:flex;align-items:center;gap:12px;position:relative;z-index:1}
+.badgeWrap{position:relative;flex:0 0 auto}
+.badge{
+  width:46px;height:46px;border-radius:50%;flex:0 0 auto;
+  display:grid;place-items:center;overflow:hidden;
+  font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:16px;color:#05070d;
+  box-shadow:0 0 0 3px rgba(255,255,255,.06) inset;
+}
+.badge img{width:100%;height:100%;object-fit:cover}
+.logoBtn{
+  position:absolute;right:-3px;bottom:-3px;
+  width:19px;height:19px;border-radius:50%;
+  background:var(--surface-2);border:1.5px solid var(--bg);
+  display:grid;place-items:center;cursor:pointer;color:var(--muted);
+  font-size:10px;line-height:1;
+}
+.logoBtn:hover{color:var(--accent)}
+.hero-name{min-width:0}
+.hero-name .team{font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:22px;line-height:1.05;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hero-name .record{font-size:12.5px;color:var(--muted);margin-top:2px}
+.rankchip{
+  margin-left:auto;flex:0 0 auto;text-align:center;
+  border-radius:12px;padding:6px 12px;
+  border:1px solid var(--line);
+  position:relative;
+}
+.rankchip .num{font-size:26px;line-height:1;display:block}
+.rankchip .lbl{font-size:9.5px;letter-spacing:.12em;color:var(--muted);text-transform:uppercase}
+.zonebar{height:3px;border-radius:2px;margin-top:6px}
+#page-playerdb .badge{font-size:10px;padding:1px 6px;border-radius:9px;margin-right:3px;line-height:1.5}
+#page-playerdb .loan-win{font-size:9.5px;color:var(--muted);white-space:nowrap}
+#page-playerdb .badge.b-back{background:rgba(51,209,156,.16);color:var(--win)}
+#page-playerdb .form-loan{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:10px 12px;background:var(--panel2);border:1px dashed var(--border);border-radius:10px}
+#page-playerdb .form-loan .loan-note{grid-column:1/-1;font-size:11px;color:var(--muted)}
+.scorer .name .en{display:block;font-size:10px;color:var(--muted-2);font-weight:400;letter-spacing:.02em}
+
+/* ---------- 領隊資料列 ---------- */
+.mgrRow{display:flex;align-items:center;gap:12px;margin-top:16px;padding-top:16px;border-top:1px solid var(--line);position:relative;z-index:1}
+.mgrPhotoWrap{position:relative;flex:0 0 auto}
+.mgrPhoto{width:52px;height:52px;border-radius:50%;overflow:hidden;background:rgba(255,255,255,.05);border:1px solid var(--line);display:grid;place-items:center;color:var(--muted-2);font-size:11px;font-family:'Barlow Condensed',sans-serif;font-weight:700}
+.mgrPhoto img{width:100%;height:100%;object-fit:cover}
+.mgrPhotoBtn{position:absolute;right:-3px;bottom:-3px;width:20px;height:20px;font-size:10px}
+.mgrInfo{flex:1;min-width:0}
+.mgrTop{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.mgrTag{font-size:10px;font-weight:700;letter-spacing:.06em;color:var(--accent-ink);background:var(--accent);border-radius:6px;padding:1px 7px;font-family:'Barlow Condensed',sans-serif}
+.mgrName{font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:17px;color:var(--text)}
+.mgrNameEn{font-size:11.5px;color:var(--muted-2)}
+.mgrMeta{font-size:11.5px;color:var(--muted);margin-top:3px}
+.mgrMeta .sep{opacity:.4;margin:0 6px}
+.mgrEditBtn{flex:0 0 auto}
+
+.mgrModalBackdrop{position:fixed;inset:0;background:rgba(0,0,0,.6);backdrop-filter:blur(3px);z-index:300;display:grid;place-items:center;padding:16px}
+.mgrModalBackdrop[hidden]{display:none}
+.mgrModal{background:var(--surface);border:1px solid var(--line);border-radius:16px;width:min(560px,100%);max-height:90vh;overflow:auto;box-shadow:0 24px 60px rgba(0,0,0,.5)}
+.mgrModalHead{display:flex;align-items:center;justify-content:space-between;padding:16px 18px;border-bottom:1px solid var(--line)}
+.mgrModalHead h2{font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:19px;margin:0}
+.modalCloseBtn{width:30px;height:30px;border-radius:8px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--muted);cursor:pointer;font-size:17px}
+.mgrModalBody{padding:16px 18px}
+.mgrModalPhotoRow{display:flex;gap:14px;align-items:center;margin-bottom:14px}
+.mgrModalPhoto{width:60px;height:60px;border-radius:50%;overflow:hidden;background:rgba(255,255,255,.05);border:1px solid var(--line);display:grid;place-items:center;color:var(--muted-2);font-size:12px;flex:0 0 auto}
+.mgrModalPhoto img{width:100%;height:100%;object-fit:cover}
+.mgrModalErr{color:var(--loss);font-size:12.5px;margin-top:10px;min-height:16px}
+.mgrModalFoot{display:flex;align-items:center;gap:8px;padding:14px 18px;border-top:1px solid var(--line)}
+
+.hero-stats{
+  display:grid;grid-template-columns:repeat(4,1fr);
+  gap:8px;margin-top:16px;position:relative;z-index:1;
+}
+.stat{
+  background:rgba(255,255,255,.02);
+  border:1px solid var(--line);
+  border-radius:var(--radius-sm);
+  padding:9px 10px;
+  text-align:center;
+}
+.stat .num{font-size:21px;line-height:1;display:block}
+.stat .lbl{font-size:9.5px;letter-spacing:.08em;color:var(--muted);text-transform:uppercase;margin-top:4px;display:block}
+
+/* ---------- Form pills ---------- */
+.form-block+.form-block{margin-top:14px}
+.form-label{font-size:12px;color:var(--muted);margin-bottom:8px;font-weight:600}
+.form-row{display:flex;gap:6px;flex-wrap:wrap}
+.pill{
+  min-width:30px;height:30px;border-radius:8px;
+  display:grid;place-items:center;cursor:pointer;
+  font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:14px;color:#05070d;
+  position:relative;
+  transition:transform .1s;
+}
+.pill:hover, .pill:focus-visible{transform:translateY(-2px)}
+.pill.W{background:var(--win)}
+.pill.D{background:var(--draw)}
+.pill.L{background:var(--loss)}
+.empty{color:var(--muted-2);padding:6px 0;font-size:13px}
+
+.nextmatch{
+  margin-top:14px;
+  display:flex;align-items:center;gap:10px;
+  border:1px dashed var(--line);
+  border-radius:var(--radius-sm);
+  padding:10px 12px;
+  font-size:13px;color:var(--muted);
+}
+.nextmatch strong{color:var(--text);font-weight:600}
+.nextmatch .tag{
+  font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:10.5px;
+  letter-spacing:.08em;color:var(--accent-ink);background:var(--accent);
+  border-radius:999px;padding:2px 8px;flex:0 0 auto;
+}
+
+/* ---------- Tooltip ---------- */
+.matchTip{
+  position:fixed;z-index:100;
+  background:#151b2b;border:1px solid var(--line);
+  border-radius:10px;padding:9px 12px;
+  font-size:12.5px;line-height:1.5;color:var(--text);
+  box-shadow:0 10px 30px rgba(0,0,0,.4);
+  max-width:230px;
+  display:none;
+  pointer-events:none;
+}
+.matchTip .r{color:var(--muted);font-size:10.5px;display:block;margin-bottom:2px}
+.matchTip strong{color:var(--accent)}
+
+/* ---------- Trend ---------- */
+.trend-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px}
+.toggle{display:flex;background:var(--surface-2);border:1px solid var(--line);border-radius:999px;padding:3px}
+.toggle button{
+  border:none;background:transparent;color:var(--muted);
+  font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:12.5px;letter-spacing:.04em;
+  padding:6px 13px;border-radius:999px;cursor:pointer;
+}
+.toggle button.active{background:var(--accent);color:var(--accent-ink)}
+.chartWrap{position:relative;height:220px;margin-top:10px}
+
+/* ---------- Two-col split (desktop) ---------- */
+.split{display:grid;grid-template-columns:1fr;gap:16px}
+
+/* Scorers */
+.scorer{
+  display:flex;align-items:center;gap:10px;
+  padding:10px 2px;border-bottom:1px solid rgba(255,255,255,.05);
+}
+.scorer:last-child{border-bottom:none}
+.scorer .rk{
+  width:22px;height:22px;border-radius:6px;flex:0 0 auto;
+  display:grid;place-items:center;
+  font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:12px;
+  background:var(--surface-2);color:var(--muted);
+}
+.scorer:nth-child(1) .rk{background:var(--accent);color:var(--accent-ink)}
+.scorer .name{flex:1;font-size:14px;font-weight:500;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.scorer .name .lastGoal{display:block;font-size:10px;color:var(--muted-2);font-weight:400;letter-spacing:.01em;margin-top:1px;overflow:hidden;text-overflow:ellipsis}
+.scorer .g{font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:16px;color:var(--text)}
+.scorer .g small{font-family:'Inter',sans-serif;font-weight:500;font-size:10.5px;color:var(--muted-2);margin-left:2px}
+
+/* Matches */
+.match{
+  display:grid;
+  grid-template-columns:34px 1fr auto 30px;
+  align-items:center;gap:10px;
+  padding:10px 2px;border-bottom:1px solid rgba(255,255,255,.05);
+  font-size:13.5px;
+}
+.match:last-child{border-bottom:none}
+.match .venue{
+  font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:11px;
+  color:var(--muted);border:1px solid var(--line);border-radius:6px;
+  text-align:center;padding:3px 0;
+}
+.match .opp{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500}
+.match .opp .rd{display:block;font-size:10.5px;color:var(--muted-2);font-weight:400}
+.match .score{font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:15px;white-space:nowrap}
+.match .res{
+  width:24px;height:24px;border-radius:7px;display:grid;place-items:center;
+  font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:11.5px;color:#05070d;
+}
+.match .res.W{background:var(--win)}
+.match .res.D{background:var(--draw)}
+.match .res.L{background:var(--loss)}
+
+/* ---------- Tables (shared) ---------- */
+.tableScroll{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 -16px;padding:0 16px}
+table.league{border-collapse:collapse;width:100%;min-width:580px;font-size:12.5px}
+table.league th{
+  font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:10.5px;
+  letter-spacing:.06em;text-transform:uppercase;color:var(--muted);
+  text-align:center;padding:6px 5px;border-bottom:1px solid var(--line);
+}
+table.league th:nth-child(2){text-align:left}
+table.league td{
+  text-align:center;padding:7px 5px;border-bottom:1px solid rgba(255,255,255,.05);
+  font-family:'Barlow Condensed',sans-serif;font-weight:600;font-size:13.5px;
+}
+table.league td:nth-child(2){text-align:left;font-family:'Inter',sans-serif;font-weight:500;font-size:13px}
+table.league td.pts{font-weight:800;color:var(--text)}
+table.league tr.me{background:rgba(215,255,63,.08)}
+table.league tr.me td:nth-child(2){color:var(--accent);font-weight:700}
+table.league .teamcell{display:flex;align-items:center;gap:7px}
+.miniLogo{width:18px;height:18px;border-radius:50%;flex:0 0 auto;object-fit:cover;display:inline-block;vertical-align:middle}
+table.league .rankcell{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:20px;height:20px;border-radius:5px;font-size:11.5px;
+}
+table.league .formcell{display:flex;gap:2px;justify-content:center}
+table.league .formcell span{
+  width:14px;height:14px;border-radius:3px;font-size:8.5px;
+  display:grid;place-items:center;color:#05070d;font-weight:800;
+}
+table.league .formcell span.W{background:var(--win)}
+table.league .formcell span.D{background:var(--draw)}
+table.league .formcell span.L{background:var(--loss)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:10px;font-size:10.5px;color:var(--muted)}
+.legend .dot{width:8px;height:8px;border-radius:2px;display:inline-block;margin-right:5px;vertical-align:middle}
+
+/* ---------- Rank spaghetti / round picker ---------- */
+.roundInfo{font-size:12px;color:var(--muted);margin-bottom:8px}
+.teamCmpPick{display:flex;align-items:flex-end;gap:14px;flex-wrap:wrap;margin-bottom:14px}
+.teamCmpPick .tcSide{flex:1 1 200px;min-width:180px}
+.teamCmpPick .tcSide label{display:block;font-size:11px;color:var(--muted);margin-bottom:5px}
+.teamCmpPick .tcTeamName{font-size:18px;font-weight:800;padding:7px 10px;border:1px solid var(--line);border-radius:9px;background:rgba(255,255,255,.02)}
+.teamCmpPick select{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:9px;background:var(--surface-2);color:var(--text);font-size:14px}
+.teamCmpPick .tcVs{font-weight:800;color:var(--muted);padding-bottom:10px}
+.tcTable{width:100%;border-collapse:collapse;font-size:13px}
+.tcTable th,.tcTable td{padding:9px 10px;border-bottom:1px solid rgba(255,255,255,.06);text-align:center}
+.tcTable th{color:var(--muted);font-size:11px;font-weight:600;text-transform:none}
+.tcTable .tcMetric{text-align:left;color:var(--muted);font-weight:600}
+.tcTable .tcVal{font-weight:800;font-size:14px;font-family:'Barlow Condensed',sans-serif}
+.tcTable .tcWin{color:var(--accent)}
+.tcTable .tcHeadTeam{font-size:14px;font-weight:800}
+.tcTable tr:last-child td{border-bottom:none}
+.roundInfo strong{color:var(--accent);font-weight:700}
+.roundScroller{display:flex;gap:6px;overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:4px;margin:0 -16px 4px;padding-left:16px;padding-right:16px}
+.roundChip{
+  flex:0 0 auto;min-width:34px;height:30px;border-radius:8px;
+  border:1px solid var(--line);background:var(--surface-2);color:var(--muted);
+  font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:12.5px;
+  display:grid;place-items:center;cursor:pointer;
+}
+.roundChip.active{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+
+/* ---------- Forms (shared) ---------- */
+.field{display:flex;flex-direction:column;gap:5px}
+.field label{font-size:11.5px;color:var(--muted);font-weight:600}
+.field input, .field select{
+  background:var(--surface-2);border:1px solid var(--line);color:var(--text);
+  border-radius:9px;padding:9px 10px;font-size:14px;font-family:'Inter',sans-serif;
+  width:100%;
+}
+.field input:focus, .field select:focus{outline:1.5px solid var(--accent);outline-offset:0}
+/* 下拉選單彈出清單：一律使用不透明深色底，避免瀏覽器沿用半透明白底導致文字看不清 */
+select option, select optgroup{background:#151b2b;color:#e6ebf5}
+select option:checked, select option:hover{background:#1e2740;color:#fff}
+.field input[type=file]{padding:7px 8px;font-size:12.5px}
+.formGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.formGrid.g3{grid-template-columns:1fr 1fr 1fr}
+.formGrid.g4{grid-template-columns:1fr 1fr 1fr 1fr}
+
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  border-radius:10px;padding:10px 16px;font-size:13.5px;font-weight:600;
+  border:1px solid var(--line);background:var(--surface-2);color:var(--text);cursor:pointer;
+}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:700}
+.btn.ghost{background:transparent}
+.btn.danger{color:var(--loss);border-color:rgba(251,91,115,.35)}
+.btn.block{width:100%}
+.btn.sm{padding:7px 12px;font-size:12.5px}
+.btnRow{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+
+.divider{height:1px;background:var(--line);margin:20px 0}
+.subhead{
+  font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:13px;
+  letter-spacing:.06em;text-transform:uppercase;color:var(--text);margin:0 0 10px;
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+}
+.subhead .tagBtn{font-size:10.5px;letter-spacing:.02em;text-transform:none;color:var(--muted);cursor:pointer;font-weight:600}
+.subhead .tagBtn:hover{color:var(--accent)}
+
+.csvRow{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:10px 0;border-bottom:1px solid rgba(255,255,255,.06);flex-wrap:wrap;
+}
+.csvRow:last-child{border-bottom:none}
+.csvRow .desc{font-size:12px;color:var(--muted);max-width:320px}
+.fileLabel{
+  display:inline-flex;align-items:center;gap:6px;cursor:pointer;
+  border:1px solid var(--line);background:var(--surface-2);border-radius:10px;padding:9px 14px;
+  font-size:13px;font-weight:600;
+}
+.fileLabel input{display:none}
+.hintBox{
+  font-size:11.5px;color:var(--muted-2);background:rgba(255,255,255,.02);
+  border:1px dashed var(--line);border-radius:9px;padding:9px 11px;margin-top:6px;
+}
+
+.toast{
+  position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);
+  background:var(--accent);color:var(--accent-ink);font-weight:700;font-size:13.5px;
+  padding:11px 20px;border-radius:999px;box-shadow:0 12px 30px rgba(0,0,0,.4);
+  opacity:0;pointer-events:none;transition:all .25s;z-index:200;white-space:nowrap;
+  max-width:88vw;overflow:hidden;text-overflow:ellipsis;
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.toast.error{background:var(--loss);color:#fff}
+
+footer{
+  max-width:1080px;margin:28px auto 0;padding:0 16px;
+  font-size:11.5px;color:var(--muted-2);text-align:center;
+}
+
+/* ---------- Players / Matches management ---------- */
+.filters-row{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+.filters-row .field{flex:1;min-width:120px}
+.filters-row .field.grow{flex:2;min-width:180px}
+
+.photoRow{display:flex;gap:12px;align-items:center}
+.photoPreview{width:56px;height:56px;border-radius:14px;background:var(--surface-2);border:1px solid var(--line);display:grid;place-items:center;overflow:hidden;color:var(--muted-2);font-size:10px;flex:0 0 auto;text-align:center}
+.photoPreview img{width:100%;height:100%;object-fit:cover}
+.ageBox{background:var(--surface-2);border:1px solid var(--line);border-radius:9px;padding:9px 10px;font-size:15px;font-family:'Barlow Condensed',sans-serif;font-weight:700;text-align:center}
+
+.posBadge{display:inline-block;padding:2px 8px;border-radius:6px;font-size:10.5px;font-weight:700;font-family:'Barlow Condensed',sans-serif;letter-spacing:.02em;white-space:nowrap}
+.posBadge.gk{background:rgba(245,185,61,.16);color:var(--draw)}
+.posBadge.df{background:rgba(77,158,255,.16);color:var(--uel)}
+.posBadge.mf{background:rgba(51,209,156,.16);color:var(--win)}
+.posBadge.fw{background:rgba(251,91,115,.16);color:var(--loss)}
+.deductTag{display:inline-block;margin-left:6px;padding:0 5px;border-radius:5px;font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:11px;background:rgba(251,91,115,.18);color:var(--loss);cursor:help;vertical-align:middle}
+.posBadge.mgr{background:rgba(190,120,255,.16);color:#c79bff}
+.posBadge.ast{background:rgba(190,120,255,.10);color:#a684d6}
+.posBadge.none{background:rgba(255,255,255,.06);color:var(--muted-2)}
+
+table.dataTable{border-collapse:collapse;width:100%;min-width:820px;font-size:12.5px}
+table.dataTable th{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:10.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);text-align:center;padding:8px 6px;border-bottom:1px solid var(--line);white-space:nowrap;cursor:pointer;user-select:none}
+table.dataTable th:hover{color:var(--accent)}
+table.dataTable th.left{text-align:left}
+table.dataTable td{text-align:center;padding:7px 6px;border-bottom:1px solid rgba(255,255,255,.05);font-size:12.5px;white-space:nowrap}
+table.dataTable td.left{text-align:left;white-space:normal}
+table.dataTable tbody tr:hover td{background:rgba(255,255,255,.02)}
+table.dataTable tbody tr.editing td{background:rgba(215,255,63,.07)}
+
+.playerCell{display:flex;align-items:center;gap:8px}
+.avatar{width:26px;height:26px;border-radius:8px;object-fit:cover;object-position:50% 15%;background:var(--surface-2);flex:0 0 auto;display:block}
+.avatar.zoomable{cursor:zoom-in;transition:box-shadow .25s ease}
+.avatar.zoomable:hover{box-shadow:0 0 0 2px var(--accent)}
+/* 放大預覽：採用附件 HTML 的動畫設定（0.25s cubic-bezier(.2,.8,.2,1)、圓角 6px、
+   陰影 0 12px 32px rgba(0,0,0,.8)、transform-origin left center，由縮圖大小 1/6 放大到原寸），
+   但改用 object-fit:contain 顯示完整相片，避免 cover 置中裁切把頭頂切掉 */
+#avatarZoom{
+  position:fixed;z-index:9999;pointer-events:none;display:none;
+  width:210px;height:280px;
+  object-fit:contain;object-position:center;
+  background:#0b0f18;
+  border:2px solid var(--accent);
+  border-radius:6px;
+  box-shadow:0 12px 32px rgba(0,0,0,.8);
+  transform-origin:left center;
+  transform:scale(.167);
+  opacity:0;
+  transition:transform .25s cubic-bezier(.2,.8,.2,1),opacity .25s cubic-bezier(.2,.8,.2,1),border-radius .25s ease,box-shadow .25s ease;
+}
+#avatarZoom.show{transform:scale(1);opacity:1}
+.avatarPh{width:26px;height:26px;border-radius:8px;background:var(--surface-2);display:grid;place-items:center;color:var(--muted-2);font-size:9px;flex:0 0 auto}
+.numTag{font-family:'Barlow Condensed',sans-serif;font-weight:800;color:var(--muted);font-size:12px;min-width:16px;display:inline-block;text-align:right}
+
+.rowActions{display:flex;gap:5px;justify-content:center}
+.miniBtn{width:26px;height:26px;border-radius:7px;border:1px solid var(--line);background:var(--surface-2);color:var(--muted);cursor:pointer;display:inline-grid;place-items:center;font-size:12px;flex:0 0 auto}
+.miniBtn:hover{color:var(--accent);border-color:var(--accent)}
+.miniBtn.danger:hover{color:var(--loss);border-color:rgba(251,91,115,.5)}
+
+.cardDot{display:inline-block;width:10px;height:14px;border-radius:2px;vertical-align:middle}
+.cardDot.y{background:var(--draw)}
+.cardDot.r{background:var(--loss)}
+
+.eventRow{border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:10px;background:rgba(255,255,255,.015)}
+.eventRow .rowFoot{display:flex;justify-content:space-between;align-items:center;margin-top:10px;gap:8px}
+.eventRow .rowFoot .meta{font-size:11.5px;color:var(--muted-2)}
+.eventRow .rowFoot .meta strong{color:var(--text);font-weight:700}
+kbd{display:inline-block;padding:1px 5px;margin:0 1px;border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;background:rgba(255,255,255,.05);font-family:'Barlow Condensed',sans-serif;font-size:11px;font-weight:700;color:var(--text)}
+.accHint{font-size:11px;color:var(--muted-2);margin-top:4px;min-height:14px}
+/* 半全場賽果 */
+.htftGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.htftCell{border:1px solid var(--line);border-radius:10px;padding:10px 11px;background:rgba(255,255,255,.02);display:flex;flex-direction:column;gap:5px}
+.htftCell.zero{opacity:.45}
+.htftCell .k{font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:17px;letter-spacing:.06em}
+.htftCell .k .half{color:var(--muted)}
+.htftCell .n{display:flex;align-items:baseline;gap:6px}
+.htftCell .n b{font-family:'Barlow Condensed',sans-serif;font-size:22px;font-weight:800;color:var(--accent)}
+.htftCell .n span{font-size:11px;color:var(--muted-2)}
+.htftCell .bar{height:4px;border-radius:3px;background:rgba(255,255,255,.07);overflow:hidden}
+.htftCell .bar i{display:block;height:100%;background:var(--accent);border-radius:3px}
+@media (max-width:760px){ .htftGrid{grid-template-columns:repeat(2,1fr)} }
+.seasonEndRow{display:flex;gap:14px;align-items:flex-end;flex-wrap:wrap}
+#seasonEndCard.closed{border-color:var(--accent)}
+#seasonEndCard.closed .subhead{color:var(--accent)}
+/* 重複球員合併面板 */
+.dupBox{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:12px;background:rgba(255,255,255,.015)}
+.dupBox .dupHead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.dupBox .dupHead .t{font-size:13px;font-weight:700}
+.dupGroup{border:1px solid var(--line);border-radius:9px;padding:9px 11px;margin-bottom:8px;background:rgba(255,255,255,.02)}
+.dupGroup:last-child{margin-bottom:0}
+.dupGroup .gTop{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.dupGroup .gName{font-size:13.5px;font-weight:700}
+.dupGroup .gMeta{font-size:11.5px;color:var(--muted-2)}
+.dupGroup .gList{margin-top:7px;display:flex;flex-direction:column;gap:4px}
+.dupGroup .gItem{font-size:11.5px;color:var(--muted);display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.dupGroup .gItem .keepTag{color:var(--accent);font-weight:700}
+.accHint strong{color:var(--accent);font-weight:700}
+/* 緊湊入球／卡牌錄入面板（仿賽事詳細紀錄面板） */
+.evPanels{display:flex;flex-wrap:wrap;gap:16px}
+.evPanel{flex:1 1 360px;min-width:300px;border:1px solid var(--line);border-radius:12px;padding:12px;background:rgba(255,255,255,.015)}
+.evPanel h5{margin:0 0 10px;font-size:13px;font-weight:800;display:flex;align-items:center;gap:6px}
+.evInputRow{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.evInputRow select,.evInputRow input{padding:7px 8px;border:1px solid var(--line);border-radius:8px;background:var(--surface-2);color:var(--text);font-size:12px}
+.evInputRow .ev-team{flex:1 1 78px}
+.evInputRow .ev-type{flex:1 1 78px}
+.evInputRow .ev-player{flex:2 1 120px}
+.evInputRow .ev-assist{flex:2 1 120px}
+.evInputRow .ev-min{flex:0 0 64px;width:64px}
+.evInputRow .ev-manual{flex:1 1 120px}
+.evInputRow .ev-add{flex:0 0 auto;background:var(--accent);color:#04121f;border:none;border-radius:8px;padding:8px 12px;font-size:12px;font-weight:700;cursor:pointer}
+.evInputRow .ev-add:hover{filter:brightness(1.08)}
+.evTable{width:100%;border-collapse:collapse;font-size:12px}
+.evTable td{padding:6px 4px;border-bottom:1px solid rgba(255,255,255,.05);vertical-align:middle}
+.evTable tr:last-child td{border-bottom:none}
+.evTable .ev-t{color:var(--accent);font-weight:700;cursor:pointer;white-space:nowrap;width:38px}
+.evTable .ev-tm{cursor:pointer;white-space:nowrap;color:var(--muted)}
+.evTable .ev-pl{cursor:pointer}
+.evTable .ev-as{color:var(--muted-2);white-space:nowrap}
+.evTable .ev-acts{text-align:right;white-space:nowrap;width:70px}
+.evTable .ev-acts button{border:none;border-radius:6px;padding:4px 8px;font-size:11px;font-weight:700;cursor:pointer;margin-left:4px}
+.evTable .ev-edit{background:rgba(255,255,255,.08);color:var(--text)}
+.evTable .ev-del{background:rgba(229,72,77,.15);color:#ff6b6b}
+.evTable .ev-empty{text-align:center;color:var(--muted-2);padding:14px 4px}
+.evTable .secondYellow{display:inline-block;margin-left:6px;font-size:10px;font-weight:700;color:#e5484d;background:rgba(229,72,77,.12);border-radius:5px;padding:1px 5px;vertical-align:middle}
+.evPanel.editing{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset}
+
+.lineupGrid{display:grid;grid-template-columns:1fr;gap:16px}
+.lineupTeamName{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:13px;letter-spacing:.03em;color:var(--accent);margin-bottom:6px}
+.lineupList{max-height:360px;overflow-y:auto;border:1px solid var(--line);border-radius:10px;padding:4px 10px;background:rgba(255,255,255,.015)}
+.lineupRow{display:flex;align-items:center;gap:7px;padding:7px 2px;border-bottom:1px solid rgba(255,255,255,.05);font-size:12px}
+.lineupRow:last-child{border-bottom:none}
+.lcheck{display:inline-flex;align-items:center;gap:3px;cursor:pointer;user-select:none;flex:0 0 auto;font-size:11px;color:var(--muted)}
+.lcheck input{width:13px;height:13px;accent-color:var(--accent);cursor:pointer;margin:0}
+.lcheck.in{color:var(--win)}
+.lcheck.out{color:var(--loss)}
+.lcheck.bench{color:var(--muted-2)}
+.lineupRow .lname{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px}
+.lineupRow .lname .num{color:var(--muted);font-family:'Barlow Condensed',sans-serif;font-weight:800;margin-right:3px}
+.lineupRow .lu-minutes{width:54px;flex:0 0 auto;background:var(--surface-2);border:1px solid var(--line);color:var(--text);
+  border-radius:7px;padding:5px 4px;font-size:11.5px;text-align:center;font-family:'Barlow Condensed',sans-serif;font-weight:700}
+.lineupRow .lu-minutes:disabled{opacity:.4;cursor:not-allowed}
+@media (min-width:760px){ .lineupGrid{grid-template-columns:1fr 1fr} }
+
+.teamLogoGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px}
+.teamLogoCard{border:1px solid var(--line);border-radius:12px;padding:10px 8px;text-align:center;background:rgba(255,255,255,.015)}
+.teamLogoCard .badge{width:36px;height:36px;margin:0 auto 6px;font-size:12.5px}
+.teamLogoCard .tname{font-size:10.5px;margin-bottom:7px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted)}
+.teamLogoCard .fileLabel{font-size:10.5px;padding:6px 6px;width:100%;justify-content:center}
+
+.matchListRow{display:grid;grid-template-columns:40px 1fr auto 66px;gap:10px;align-items:center;padding:10px 2px;border-bottom:1px solid rgba(255,255,255,.05);font-size:13px}
+.matchListRow:last-child{border-bottom:none}
+.matchListRow .rd{font-family:'Barlow Condensed',sans-serif;font-weight:700;color:var(--muted);text-align:center;border:1px solid var(--line);border-radius:6px;padding:4px 0;font-size:11px}
+.matchListRow .teams{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500}
+.matchListRow .teams .sub{display:block;font-size:10.5px;color:var(--muted-2);font-weight:400}
+.matchListRow .sc{font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:14.5px;white-space:nowrap;text-align:right}
+
+.pager{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:14px;font-size:12.5px;color:var(--muted)}
+.pager button{border:1px solid var(--line);background:var(--surface-2);color:var(--text);border-radius:8px;padding:6px 12px;cursor:pointer;font-size:12.5px}
+.pager button:disabled{opacity:.4;cursor:default}
+
+.checkList{max-height:420px;overflow-y:auto;border:1px solid var(--line);border-radius:10px;padding:6px 10px;background:rgba(255,255,255,.015)}
+.checkRow{display:flex;align-items:center;gap:10px;padding:8px 2px;border-bottom:1px solid rgba(255,255,255,.05);font-size:12.5px}
+.checkRow:last-child{border-bottom:none}
+.checkRow input[type=checkbox]{width:16px;height:16px;accent-color:var(--accent);cursor:pointer;flex:0 0 auto}
+.checkRow .info{flex:1;min-width:0;display:flex;flex-direction:column}
+.checkRow .info .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.checkRow .info .sub{font-size:10.5px;color:var(--muted-2)}
+.checkRow .tagChip{font-size:10px;color:var(--muted-2);border:1px solid var(--line);border-radius:999px;padding:2px 8px;flex:0 0 auto;white-space:nowrap}
+.checkRow .tagChip.upd{color:var(--draw);border-color:rgba(245,185,61,.4)}
+.checkRow .tagChip.new{color:var(--win);border-color:rgba(51,209,156,.4)}
+.selectAllRow{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:12px;color:var(--muted);flex-wrap:wrap;gap:6px}
+.selectAllRow .links{display:flex;gap:12px}
+.selectAllRow .links a{color:var(--accent);cursor:pointer;text-decoration:none}
+
+/* ---------- League-wide player leaderboards (射手榜 / 助攻榜) ---------- */
+.lbCard{
+  border-radius:var(--radius);
+  border:1px solid rgba(255,255,255,.08);
+  padding:18px 14px 14px;
+  position:relative;
+  overflow:hidden;
+}
+.lbCard.lbGoals{
+  background:
+    radial-gradient(420px 260px at 90% -10%, rgba(255,255,255,.10), transparent 60%),
+    linear-gradient(160deg, #4a1258 0%, #6d1a72 45%, #3c0f4c 100%);
+}
+.lbCard.lbAssists{
+  background:
+    radial-gradient(420px 260px at 90% -10%, rgba(255,255,255,.10), transparent 60%),
+    linear-gradient(160deg, #6d1024 0%, #96182f 45%, #56101f 100%);
+}
+.lbCard.lbMvp{
+  background:
+    radial-gradient(420px 260px at 90% -10%, rgba(255,255,255,.12), transparent 60%),
+    linear-gradient(160deg, #4a3608 0%, #8a6414 45%, #3a2a06 100%);
+}
+.lbTime{background:linear-gradient(155deg,#14454e,#185a63,#103438)}.lbCard details summary{cursor:pointer;margin-top:10px;text-align:center;color:white}.lbHead{text-align:center;margin-bottom:14px}
+.lbTitle{
+  font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:21px;letter-spacing:.06em;
+  color:#fff;text-transform:uppercase;
+}
+.lbSub{
+  font-family:'Barlow Condensed',sans-serif;font-weight:600;font-size:11.5px;letter-spacing:.14em;
+  color:rgba(255,255,255,.65);text-transform:uppercase;margin-top:3px;
+}
+.lbRow{
+  display:grid;
+  grid-template-columns:52px 1fr 44px;
+  align-items:center;gap:10px;
+  background:rgba(0,0,0,.28);
+  border:1px solid rgba(255,255,255,.07);
+  border-radius:999px;
+  padding:7px 14px 7px 8px;
+  margin-bottom:9px;
+}
+.lbRow:last-child{margin-bottom:0}
+.lbAvatar{
+  width:48px;height:48px;border-radius:50%;overflow:hidden;flex:0 0 auto;
+  background:rgba(255,255,255,.10);
+  display:grid;place-items:center;
+  font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:15px;color:rgba(255,255,255,.85);
+  box-shadow:0 0 0 2px rgba(255,255,255,.10) inset;
+}
+.lbAvatar img{width:100%;height:100%;object-fit:cover}
+.lbMid{text-align:center;min-width:0}
+.lbMid .lbNum{
+  font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:30px;line-height:1;color:#fff;display:block;
+}
+.lbMid .lbName{
+  font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:12px;letter-spacing:.10em;
+  color:rgba(255,255,255,.9);text-transform:uppercase;margin-top:3px;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block;
+}
+.lbMid .lbTeamSub{font-size:9.5px;letter-spacing:.06em;color:rgba(255,255,255,.5);display:block;margin-top:1px}
+.lbBadge{
+  width:38px;height:38px;border-radius:50%;overflow:hidden;flex:0 0 auto;justify-self:end;
+  display:grid;place-items:center;
+  font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:12px;
+  box-shadow:0 2px 8px rgba(0,0,0,.35), 0 0 0 2px rgba(255,255,255,.15) inset;
+}
+.lbBadge img{width:100%;height:100%;object-fit:cover}
+.lbEmpty{color:rgba(255,255,255,.55);font-size:13px;text-align:center;padding:16px 0}
+/* 三個排行榜（射手／助攻／MVP）在寬螢幕並排 */
+@media (min-width:1180px){ .split.split3{grid-template-columns:repeat(3,1fr)} }
+
+@media (min-width:760px){
+  .container{padding:24px 24px 56px}
+  .split{grid-template-columns:1fr 1fr}
+  .hero{padding:26px 28px 22px}
+  .hero-name .team{font-size:28px}
+  .badge{width:56px;height:56px;font-size:19px}
+  .hero-stats{grid-template-columns:repeat(4,1fr);gap:12px}
+  .formGrid{grid-template-columns:1fr 1fr 1fr 1fr}
+  .selectWrap{width:auto;margin-left:auto}
+}
+@media (prefers-reduced-motion:reduce){
+  *{transition:none!important;animation:none!important}
+}
+
+/* ================= PlayerDB (integrated 球員資料庫) ================= */
+#page-playerdb{
+  --bg:#0d1117; --panel:#161b22; --panel2:#1c2128; --border:#2d333b;
+  --accent:#e90052; --accent2:#04f5ff; --text:#e6edf3; --muted:#8b949e;
+  --green:#3fb950; --amber:#d29922;
+  --dbg:#f2f4f7; --dpanel:#ffffff; --dborder:#d9dde3; --dtext:#1f2937; --dmuted:#6b7280;
+  --daccent:#1d5f8a; --daccent-dark:#164a6c;
+  --slicer-sel:#bfe3c8; --slicer-sel-border:#5cb37a;
+  font-family:'Segoe UI',Arial,'Microsoft JhengHei',sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  border-radius:16px;
+  border:1px solid #2d333b;
+  overflow:hidden;
+  margin-top:16px;
+}
+#page-playerdb.active{display:block;}
+
+
+
+
+
+/* NAV BAR */
+#page-playerdb .navbar{background:#000;border-bottom:2px solid var(--accent);padding:0 24px;display:flex;align-items:center;gap:6px;}
+#page-playerdb .navbar .pdb-brand{color:#fff;font-weight:700;font-size:16px;padding:14px 12px 14px 0;letter-spacing:1px;}
+#page-playerdb .navbar .pdb-brand span{color:var(--accent);}
+#page-playerdb .navtab{background:none;border:none;color:var(--muted);padding:16px 18px;font-size:14px;font-weight:600;cursor:pointer;border-bottom:3px solid transparent;}
+#page-playerdb .navtab.active{color:#fff;border-bottom-color:var(--accent);}
+#page-playerdb .navtab:hover{color:#fff;}
+#page-playerdb .pdb-view{display:none;}
+#page-playerdb .pdb-view.active{display:block;}
+
+/* ===== DATABASE PAGE STYLES ===== */
+#page-playerdb #page-database header{background:linear-gradient(135deg,#1a0f1c,#0d1117 60%);border-bottom:2px solid var(--accent);padding:18px 24px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;}
+#page-playerdb #page-database header h1{margin:0;font-size:22px;letter-spacing:1px;}
+#page-playerdb #page-database header h1 span{color:var(--accent);}
+#page-playerdb #page-database header .sub{color:var(--muted);font-size:12px;margin-top:4px;}
+#page-playerdb .hdr-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center;}
+#page-playerdb .hdr-btn{background:var(--panel2);border:1px solid var(--border);color:var(--text);padding:8px 14px;border-radius:6px;font-size:12px;cursor:pointer;font-weight:600;}
+#page-playerdb .hdr-btn:hover{border-color:var(--accent2);color:var(--accent2);}
+#page-playerdb .hdr-btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;}
+#page-playerdb .hdr-btn.primary:hover{opacity:.85;color:#fff;}
+#page-playerdb .import-panel{margin:14px 24px 0;background:var(--panel);border:1px dashed var(--accent2);border-radius:8px;padding:16px 18px;font-size:13px;}
+#page-playerdb .import-panel[hidden]{display:none;}
+#page-playerdb .dropzone{border:2px dashed var(--border);border-radius:8px;padding:22px;text-align:center;color:var(--muted);cursor:pointer;transition:border-color .15s;}
+#page-playerdb .dropzone.dragover{border-color:var(--accent2);color:var(--accent2);background:#0f1a1e;}
+#page-playerdb .dropzone label{color:var(--accent2);cursor:pointer;text-decoration:underline;}
+#page-playerdb .import-meta{margin-top:10px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;color:var(--muted);font-size:12px;}
+#page-playerdb .import-msg{margin-top:8px;font-size:12px;white-space:pre-line;line-height:1.55;}
+#page-playerdb .import-msg.ok{color:var(--green);}
+#page-playerdb .import-msg.warn{color:#e3b341;}
+#page-playerdb .import-msg.err{color:var(--accent);}
+#page-playerdb .kpis{display:flex;gap:12px;padding:16px 24px;flex-wrap:wrap;}
+#page-playerdb .kpi{background:var(--panel);border:1px solid var(--border);border-radius:8px;padding:12px 18px;min-width:110px;text-align:center;flex:1;}
+#page-playerdb .kpi .val{font-size:26px;font-weight:700;color:var(--accent2);}
+#page-playerdb .kpi .lbl{font-size:11px;color:var(--muted);margin-top:4px;text-transform:uppercase;letter-spacing:.5px;}
+#page-playerdb .filters{background:var(--panel);margin:0 24px;border:1px solid var(--border);border-radius:8px;padding:14px 18px;display:flex;flex-wrap:wrap;gap:12px;align-items:end;}
+#page-playerdb .filters .grp{display:flex;flex-direction:column;gap:4px;min-width:130px;}
+#page-playerdb .filters label{font-size:11px;color:var(--muted);text-transform:uppercase;}
+#page-playerdb .filters select, #page-playerdb .filters input[type=text]{background:var(--panel2);border:1px solid var(--border);color:var(--text);padding:7px 8px;border-radius:6px;font-size:13px;}
+#page-playerdb select option, #page-playerdb select optgroup{background:#1c2128;color:#e6edf3}
+#page-playerdb select option:checked, #page-playerdb select option:hover{background:#2d333b;color:#fff}
+#page-playerdb .filters input[type=text]{min-width:180px;}
+#page-playerdb .toggles{display:flex;gap:10px;flex-wrap:wrap;}
+#page-playerdb .pdb-toggle{display:inline-flex;align-items:center;gap:4px;background:var(--panel2);border:1px solid var(--border);border-radius:14px;padding:3px 9px;font-size:11px;cursor:pointer;user-select:none;color:var(--muted);}
+#page-playerdb .pdb-toggle.active{border-color:var(--accent);color:var(--accent);background:#2a0f18;}
+#page-playerdb .pdb-toggle input{display:none;}
+#page-playerdb .reset-btn{background:var(--accent);color:#fff;border:none;padding:8px 16px;border-radius:6px;font-size:13px;cursor:pointer;font-weight:600;}
+#page-playerdb .reset-btn:hover{opacity:.85;}
+#page-playerdb .table-wrap{margin:16px 24px 30px;background:var(--panel);border:1px solid var(--border);border-radius:8px;overflow:hidden;}
+#page-playerdb .count-bar{display:flex;justify-content:space-between;padding:10px 16px;font-size:12px;color:var(--muted);border-bottom:1px solid var(--border);}
+#page-playerdb table{width:100%;border-collapse:collapse;font-size:11px;table-layout:auto;}
+#page-playerdb thead th{background:var(--panel2);color:var(--muted);text-transform:uppercase;font-size:9.5px;padding:7px 4px;text-align:left;cursor:pointer;white-space:normal;line-height:1.2;border-bottom:2px solid var(--border);position:sticky;top:0;overflow:hidden;text-overflow:ellipsis;}
+#page-playerdb thead th:hover{color:var(--accent2);}
+#page-playerdb thead th.sorted-asc::after{content:" ▲";color:var(--accent);}
+#page-playerdb thead th.sorted-desc::after{content:" ▼";color:var(--accent);}
+#page-playerdb tbody td{padding:5px 4px;border-bottom:1px solid var(--border);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+#page-playerdb .table-wrap{overflow-x:hidden;}
+#page-playerdb .name-cell .en{font-size:9.5px;}
+#page-playerdb .pdb-badge{padding:1px 4px;font-size:9px;margin-right:2px;}
+#page-playerdb tbody tr:hover{background:#1e232b;}
+#page-playerdb .tbl-scroll{max-height:620px;overflow-y:auto;overflow-x:hidden;}
+#page-playerdb .pdb-badge{display:inline-block;padding:2px 7px;border-radius:4px;font-size:10px;font-weight:700;margin-right:3px;}
+#page-playerdb .b-new{background:#04f5ff22;color:var(--accent2);border:1px solid #04f5ff55;}
+#page-playerdb .b-loan{background:#d2992222;color:var(--amber);border:1px solid #d2992255;}
+#page-playerdb .b-youth{background:#3fb95022;color:var(--green);border:1px solid #3fb95055;}
+#page-playerdb .b-mgr{background:#e9005222;color:var(--accent);border:1px solid #e9005255;}
+#page-playerdb .local-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--green);}
+#page-playerdb .local-dot.yt{background:var(--accent2);}
+#page-playerdb .local-dot.nw{background:var(--accent);}
+#page-playerdb .local-dot.ln{background:var(--amber);}
+#page-playerdb .local-dot.no{background:var(--border);}
+#page-playerdb .pos-門將{color:#d29922;}
+#page-playerdb .pos-後衛{color:#4f9de0;}
+#page-playerdb .pos-中場{color:#3fb950;}
+#page-playerdb .pos-前鋒{color:#e90052;}
+#page-playerdb .pos-領隊{color:#8b949e;}
+#page-playerdb .name-cn{font-weight:600;}
+#page-playerdb .name-en{color:var(--muted);font-size:11px;}
+#page-playerdb .club-link{cursor:pointer;border-bottom:1px dotted var(--muted);}
+#page-playerdb .club-link:hover{color:var(--accent2);border-bottom-color:var(--accent2);}
+#page-playerdb .pdb-pager{display:flex;justify-content:center;gap:6px;padding:14px;flex-wrap:wrap;}
+#page-playerdb .pdb-pager button{background:var(--panel2);border:1px solid var(--border);color:var(--text);padding:6px 12px;border-radius:5px;cursor:pointer;font-size:12px;}
+#page-playerdb .pdb-pager button.active{background:var(--accent);border-color:var(--accent);color:#fff;}
+#page-playerdb .pdb-pager button:disabled{opacity:.4;cursor:not-allowed;}
+#page-playerdb #page-database footer{text-align:center;color:var(--muted);font-size:11px;padding:20px;}
+#page-playerdb .act-btn{background:var(--panel2);border:1px solid var(--border);color:var(--muted);padding:3px 8px;border-radius:4px;font-size:11px;cursor:pointer;margin-right:4px;}
+#page-playerdb .act-btn:hover{color:var(--accent2);border-color:var(--accent2);}
+#page-playerdb .act-btn.del:hover{color:var(--accent);border-color:var(--accent);}
+
+/* ===== EDITOR MODAL ===== */
+#page-playerdb .modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.65);display:flex;align-items:flex-start;justify-content:center;padding:40px 16px;z-index:100;overflow-y:auto;}
+#page-playerdb .modal-backdrop[hidden]{display:none;}
+#page-playerdb .modal{background:var(--panel);border:1px solid var(--border);border-radius:10px;width:100%;max-width:760px;box-shadow:0 12px 40px rgba(0,0,0,.5);}
+#page-playerdb .modal-head{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;border-bottom:1px solid var(--border);}
+#page-playerdb .modal-head h2{margin:0;font-size:16px;}
+#page-playerdb .modal-head h2 span{color:var(--accent);}
+#page-playerdb .modal-close{background:none;border:none;color:var(--muted);font-size:20px;cursor:pointer;line-height:1;}
+#page-playerdb .modal-close:hover{color:var(--text);}
+#page-playerdb .modal-body{padding:16px 18px;}
+#page-playerdb .form-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;}
+#page-playerdb .form-grid .fg{display:flex;flex-direction:column;gap:4px;}
+#page-playerdb .form-grid .fg.span2{grid-column:span 2;}
+#page-playerdb .form-grid label{font-size:11px;color:var(--muted);text-transform:uppercase;}
+#page-playerdb .form-grid label .req{color:var(--accent);}
+#page-playerdb .form-grid input, #page-playerdb .form-grid select{background:var(--panel2);border:1px solid var(--border);color:var(--text);padding:7px 8px;border-radius:6px;font-size:13px;width:100%;}
+#page-playerdb .form-grid input:focus{outline:none;border-color:var(--accent2);}
+#page-playerdb .form-sect{grid-column:1/-1;font-size:11px;color:var(--accent2);text-transform:uppercase;letter-spacing:.5px;border-bottom:1px solid var(--border);padding-bottom:4px;margin-top:4px;}
+#page-playerdb .form-flags{grid-column:1/-1;display:flex;gap:10px;flex-wrap:wrap;}
+#page-playerdb .form-err{color:var(--accent);font-size:12px;min-height:16px;margin-top:10px;}
+#page-playerdb .modal-foot{display:flex;justify-content:flex-end;gap:8px;padding:12px 18px;border-top:1px solid var(--border);}
+@media(max-width:700px){
+#page-playerdb .form-grid{grid-template-columns:repeat(2,1fr);}}
+
+/* ===== DASHBOARD PAGE STYLES ===== */
+/* ===== CLUB DASHBOARD — 沿用球員資料庫的深色配色 ===== */
+#page-playerdb #page-dashboard{background:var(--bg);color:var(--text);}
+#page-playerdb #page-dashboard .dheader{background:linear-gradient(135deg,#1a0f1c,#0d1117 60%);border-bottom:2px solid var(--accent);padding:18px 24px;color:var(--text);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;}
+#page-playerdb #page-dashboard .dheader h1{margin:0;font-size:22px;letter-spacing:1px;font-weight:700;}
+#page-playerdb #page-dashboard .dheader h1 span{color:var(--accent);}
+#page-playerdb #page-dashboard .dheader .sub{font-size:12px;color:var(--muted);margin-top:4px;}
+#page-playerdb .dreset-btn{background:var(--accent);color:#fff;border:none;padding:8px 16px;border-radius:6px;font-size:13px;cursor:pointer;font-weight:600;}
+#page-playerdb .dreset-btn:hover{opacity:.85;}
+#page-playerdb .dlayout{display:grid;grid-template-columns:270px 1fr;gap:16px;padding:16px 24px 30px;align-items:start;}
+#page-playerdb .dsidebar{display:flex;flex-direction:column;gap:14px;}
+
+/* 篩選器 */
+#page-playerdb .slicer-box{background:var(--panel);border:1px solid var(--border);border-radius:8px;overflow:hidden;}
+#page-playerdb .slicer-title{padding:9px 12px;font-weight:600;font-size:11px;letter-spacing:.5px;text-transform:uppercase;border-bottom:1px solid var(--border);background:var(--panel2);display:flex;justify-content:space-between;align-items:center;color:var(--muted);}
+#page-playerdb .slicer-title .clear{font-size:11px;color:var(--accent2);cursor:pointer;font-weight:400;text-transform:none;letter-spacing:0;}
+#page-playerdb .slicer-title .clear:hover{opacity:.8;}
+#page-playerdb .slicer-search{width:100%;background:var(--panel2);border:none;border-bottom:1px solid var(--border);padding:7px 12px;font-size:12px;outline:none;color:var(--text);}
+#page-playerdb .slicer-search::placeholder{color:var(--muted);}
+#page-playerdb .slicer-search:focus{border-bottom-color:var(--accent2);}
+#page-playerdb .slicer-list{max-height:220px;overflow-y:auto;padding:5px;}
+#page-playerdb .slicer-item{padding:6px 9px;font-size:12px;border-radius:5px;cursor:pointer;margin-bottom:2px;color:var(--muted);border:1px solid transparent;user-select:none;}
+#page-playerdb .slicer-item:hover{background:var(--panel2);color:var(--text);}
+#page-playerdb .slicer-item.active{background:#2a0f18;border-color:var(--accent);color:var(--accent);font-weight:600;}
+
+/* 球會標題 */
+#page-playerdb .dmain{display:flex;flex-direction:column;gap:14px;}
+#page-playerdb .club-header{background:var(--panel);border:1px solid var(--border);border-left:3px solid var(--accent);border-radius:8px;padding:12px 16px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;}
+#page-playerdb .club-header .name{font-size:18px;font-weight:700;color:var(--text);}
+#page-playerdb .club-header .meta{font-size:12px;color:var(--muted);}
+
+/* KPI */
+#page-playerdb .kpi-row{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;}
+#page-playerdb .kpi-row.secondary{grid-template-columns:repeat(4,1fr);}
+#page-playerdb .kpi-card{background:var(--panel);border:1px solid var(--border);border-radius:8px;padding:12px 14px 14px;text-align:center;}
+#page-playerdb .kpi-card .title{font-size:11px;color:var(--muted);font-weight:600;margin-bottom:8px;text-transform:uppercase;letter-spacing:.5px;}
+#page-playerdb .kpi-card .value-box{background:var(--panel2);border:1px solid var(--border);border-radius:6px;padding:14px 6px;}
+#page-playerdb .kpi-card .value-box .value{font-size:32px;font-weight:700;color:var(--accent2);line-height:1.1;}
+#page-playerdb .kpi-card .kpi-sub{font-size:11px;color:var(--muted);margin-top:7px;min-height:13px;}
+#page-playerdb .kpi-card.secondary .value-box{padding:9px 6px;}
+#page-playerdb .kpi-card.secondary .value-box .value{font-size:22px;color:var(--text);}
+
+/* 圖表 */
+#page-playerdb .charts-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+#page-playerdb .chart-box{background:var(--panel);border:1px solid var(--border);border-radius:8px;padding:14px;color:var(--text);position:relative;}
+#page-playerdb .chart-box h3{margin:0 0 12px;font-size:13px;text-align:center;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;}
+#page-playerdb .chart-box canvas{max-height:260px;}
+#page-playerdb .chart-empty{text-align:center;font-size:12px;color:var(--muted);padding:60px 20px;line-height:1.6;}
+@media(max-width:900px){
+#page-playerdb .dlayout{grid-template-columns:1fr;}
+#page-playerdb .charts-grid{grid-template-columns:1fr;}
+#page-playerdb .kpi-row, #page-playerdb .kpi-row.secondary{grid-template-columns:repeat(2,1fr);}}
+
+
+/* v19.8 Paired averages */
+.meanLegend{display:flex;flex-wrap:wrap;gap:10px 20px;margin:16px 0;color:var(--muted-2);font-size:12px}.meanLegend span{display:flex;align-items:center;gap:6px}.meanLegend i{width:10px;height:10px;border-radius:3px}.five{background:#48cbbb}.ten{background:#819bff}.seasonMean{background:#e7b368}
+.meanGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:16px 0 22px}.meanCard{padding:18px;border:1px solid #2a3547;background:#121a29;border-radius:14px}.meanHead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:18px}.meanHead h3{font-size:16px;margin:0}.meanDiff{font-size:12px;color:#bdc8da;background:#202c40;padding:4px 8px;border-radius:6px}.meanBarRow{display:grid;grid-template-columns:70px minmax(0,1fr) 76px;align-items:center;gap:10px;margin:13px 0}.meanBarRow>span{font-size:12px;color:#b8c4d8}.meanBarRow strong{text-align:right;font-size:22px;font-variant-numeric:tabular-nums}.meanTrack{height:14px;background:#253047;border-radius:5px;overflow:hidden}.meanFill{height:100%;border-radius:5px}.meanSample{display:block;font-size:11px;color:var(--muted-2);margin-top:14px}
+@media(max-width:760px){.meanGrid{grid-template-columns:1fr}.meanCard{padding:14px}.meanBarRow{grid-template-columns:66px minmax(0,1fr) 74px;gap:8px}.meanBarRow strong{font-size:20px}}
 </style>
-<header><div class="wrap"><div><small>足球聯賽數據中心</small><h1 id="title"></h1></div><label>聯賽及球季<select id="league"></select></label></div></header>
-<main><nav aria-label="頁面"><button>總覽</button><button>球員數據</button><button>賽事紀錄</button></nav><div class="metrics" id="metrics"></div><article><h2 id="heading"></h2><div class="filters" id="filters"></div><div id="content"></div></article><footer>資料來源 · __SOURCE__　<span id="sync"></span> <button id="check">檢查更新</button></footer></main>
-<dialog id="promptUpdate"><h2>聯賽數據中心有更新</h2><p>套用最新發佈的版本及資料？</p><button id="apply" class="primary">立即更新</button> <button id="later">稍後</button></dialog>
-<script type="application/json" id="data">__DATA__</script><script>
-const $=id=>document.getElementById(id), leagues=JSON.parse($('data').textContent);
-const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const nav=[...document.querySelectorAll('nav button')];
-let page=0,l,team='',sort='goals',search='';
-const keys=['goals','assists','apps','minutes','yellow','red'], labels=['入球','助攻','出場','分鐘','黃牌','紅牌'];
-function options(items){return items.map(([value,name])=>'<option value="'+esc(value)+'">'+esc(name)+'</option>').join('')}
-function table(head,rows){return rows.length?'<div class="scroll"><table><thead><tr>'+head.map(h=>'<th>'+esc(h)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(c=>'<td>'+esc(c)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>':'<p>沒有符合條件的紀錄。</p>'}
-const played=m=>[m.hg,m.ag].every(v=>v!==null&&v!==undefined&&v!=='');
-function standings(){
- const rows=new Map(l.teams.map(name=>[name,{name,w:0,d:0,l:0,gf:0,ga:0,form:[]}]));
- for(const m of l.matches.filter(played)){
-  for(const [t,f,a] of [[m.home,+m.hg,+m.ag],[m.away,+m.ag,+m.hg]]){
-   const r=rows.get(t);r.gf+=f;r.ga+=a;
-   if(f>a)r.w++;else if(f<a)r.l++;else r.d++;
-   r.form.push(f>a?'勝':f<a?'負':'和');
-  }
- }
- for(const r of rows.values())r.pts=r.w*3+r.d-(l.deductions[r.name]||0);
- return [...rows.values()].sort((a,b)=>b.pts-a.pts||(b.gf-b.ga)-(a.gf-a.ga)||b.gf-a.gf||a.name.localeCompare(b.name,'zh-Hant'));
-}
-function draw(){
- const content=$('content');
- if(page===0){
-  content.innerHTML=table(['排名','球隊','積分','場','勝','和','負','入球','失球','得失差','近五場（舊至新）'],standings().map((r,i)=>[i+1,r.name,r.pts,r.form.length,r.w,r.d,r.l,r.gf,r.ga,r.gf-r.ga,r.form.slice(-5).join(' ')||'—']));return;
- }
- if(page===1){
-  const players=l.players.filter(p=>(!team||p.teams.includes(team))&&(p.name+' '+p.en).toLowerCase().includes(search.toLowerCase())).sort((a,b)=>b[sort]-a[sort]||a.name.localeCompare(b.name,'zh-Hant'));
-  content.innerHTML=table(['球員','球隊',...labels],players.map(p=>[p.name,p.teams.join('／'),...keys.map(k=>p[k])]));return;
- }
- const matches=l.matches.filter(m=>!team||m.home===team||m.away===team).reverse();
- content.innerHTML=matches.map(m=>'<details><summary>'+esc(m.date||'日期待定')+'　'+esc(m.home)+'　'+(played(m)?esc(m.hg)+' – '+esc(m.ag):'待賽')+'　'+esc(m.away)+'</summary><p>'+esc([m.round?'第 '+m.round+' 輪':'',m.time,m.venue].filter(Boolean).join(' · '))+'</p>'+ (m.events.length?table(['分鐘','球隊','球員','事件'],m.events.slice().sort((a,b)=>parseInt(a[0])-parseInt(b[0])).map(e=>e.map(v=>v??'—'))):'<p>尚無入球或紅黃牌事件紀錄。</p>')+'</details>').join('')||'<p>沒有賽事紀錄。</p>';
-}
-function render(){
- l=leagues[Number($('league').value)];$('title').textContent=l.title;
- nav.forEach((b,i)=>b.setAttribute('aria-current',String(i===page)));
- $('metrics').innerHTML=[[l.teams.length,'球隊'],[l.matches.filter(played).length,'已賽場次'],[l.players.length,'球員']].map(([n,v])=>'<div class="metric"><strong>'+n+'</strong><span>'+v+'</span></div>').join('');
- $('heading').textContent=['聯賽積分榜','球員數據','賽事紀錄'][page];
- $('filters').innerHTML=(page?'<label>球隊<select id="team">'+options([['','全部球隊'],...l.teams.map(t=>[t,t])])+'</select></label>':'')+(page===1?'<label>排序<select id="sort">'+options(keys.map((k,i)=>[k,labels[i]]))+'</select></label><label>搜尋球員<input id="search" type="search"></label>':'');
- if(page){$('team').value=team;$('team').onchange=e=>{team=e.target.value;draw()}}
- if(page===1){$('sort').value=sort;$('sort').onchange=e=>{sort=e.target.value;draw()};$('search').value=search;$('search').oninput=e=>{search=e.target.value;draw()}}
- draw();
-}
-$('league').innerHTML=options(leagues.map((l,i)=>[i,l.title]));
-$('league').onchange=()=>{team='';search='';render()};nav.forEach((b,i)=>b.onclick=()=>{page=i;render()});render();
-const dialog=$('promptUpdate');let reg,declined='',version='',applying=false;
-function offer(){if(!dialog.open&&(!declined||declined!==version))dialog.showModal()}
-async function check(manual=false){
- try{
-  const res=await fetch('./version.json?t='+Date.now(),{cache:'no-store'});if(!res.ok)throw Error();
-  version=(await res.json()).version;
-  if(manual)declined='';
-  if(version!=='__VERSION__'){await reg?.update();offer()}else $('sync').textContent=manual?'已是最新版本':'';
- }catch{$('sync').textContent='暫時無法檢查更新'}
-}
-$('later').onclick=()=>{declined=version;dialog.close()};
-$('apply').onclick=async()=>{
- try{if(reg){await reg.update();const worker=reg.installing;
- if(worker)await new Promise((resolve,reject)=>{worker.addEventListener('statechange',()=>{if(worker.state==='installed'||worker.state==='activated')resolve();if(worker.state==='redundant')reject()})});
- if(reg.waiting){applying=true;reg.waiting.postMessage('apply');return}}
- location.reload()
- }catch{dialog.close();$('sync').textContent='更新未完成，請再試'}
-};
-if('serviceWorker' in navigator){
- navigator.serviceWorker.addEventListener('controllerchange',()=>{if(applying)location.reload()});
- navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(r=>{reg=r;check()}).catch(()=>check());
-}else check();
-$('check').onclick=()=>check(true);setInterval(()=>{if(!document.hidden)check()},60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)check()});window.addEventListener('online',()=>check());
-</script></html>
+<style>
+#lineupTools select{max-width:100%}
+#lineupTools select,#lineupTools input[type="text"],#lineupTools textarea{background:var(--surface-2);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px;font:inherit}#lineupTools .btnRow{flex-wrap:wrap;gap:8px}
+#lineupTools .btnRow select{min-width:130px;flex:1}
+#lineupTools summary{cursor:pointer;padding:12px 0;font-weight:700}
+.lineupRow .lname{white-space:normal;overflow:visible;overflow-wrap:anywhere}
+.lu-confirm,.lu-remove{margin:4px 4px 0 0;padding:4px 7px;border:1px solid var(--line);border-radius:6px;background:var(--surface-2);color:var(--text);cursor:pointer}
+.lu-confirm:disabled{opacity:.4;cursor:not-allowed}
+</style>
+<style>
+.completion-complete{color:#4ade80!important;font-weight:800}
+#matchLineupSection[hidden]{display:none!important}
+#entryReviewProgress.completion-complete{accent-color:#22c55e}
+#entryReviewProgress.completion-complete::-webkit-progress-value{background:#22c55e}
+#entryReviewProgress.completion-complete::-moz-progress-bar{background:#22c55e}
+</style>
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><meta name="theme-color" content="#0b0f18"></head>
+<body>
+<div id="busyOverlay" style="position:fixed;inset:0;z-index:100000;background:#090d18e8;display:grid;place-items:center;color:white;font:16px sans-serif"><div>正在讀取／處理資料，請稍候…</div></div>
+<style>#busyOverlay[hidden]{display:none!important}#saveBar{padding:8px 18px;background:#101928;color:#d5deef;font-size:12px;position:sticky;top:0;z-index:99;display:flex;gap:12px;align-items:center;flex-wrap:wrap}#saveBar button{font:inherit;cursor:pointer;padding:4px 9px}</style>
+<style>
+.v17panel{padding:16px;margin:16px 0;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+#v17Diff{background:#121a29;color:#e5eaf4;border:1px solid #52657a;border-radius:16px;width:min(1000px,94vw);max-height:88vh;padding:20px}#v17Diff::backdrop{background:#000b}#v17Diff table{border-collapse:collapse;width:100%;font-size:13px}#v17Diff th,#v17Diff td{padding:9px;text-align:left;border-bottom:1px solid #334155;vertical-align:top;overflow-wrap:anywhere}#v17Diff td{max-width:360px}#v17Diff pre{white-space:pre-wrap;word-break:break-word;font-size:12px}.v17scroll{overflow:auto;max-height:46vh}.v17actions select{background:#192639;color:#e5eaf4;border:1px solid #4b627b;border-radius:7px;padding:6px;font:inherit}.v17actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:12px 0}#v17Conflict{position:fixed;top:var(--savebar-height,40px);left:12px;right:12px;z-index:10001;padding:16px;background:#4d231e;color:#fff;border:1px solid #efb0a1;border-radius:12px}#v17Conflict[hidden]{display:none}.v17badge{padding:4px 8px;border-radius:6px;background:#23374a}.v17coverage{width:100%;border-collapse:collapse}.v17coverage td,.v17coverage th{padding:8px;text-align:left;border-bottom:1px solid var(--line)}
+</style>
+<div id="saveBar"><strong>聯賽數據管理 v19.12</strong><span id="sync"></span><button id="check">檢查更新</button><span id="chartStatus"></span></div>
+<div class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <div class="mark"><span style="display:inline-flex;gap:8px;flex-wrap:wrap"><label style="display:inline-flex;flex-direction:column;gap:4px;font-size:12px">國家<span class="leagueSelectWrap"><select id="navLeagueCountry" class="leagueSelect" aria-label="國家"></select></span></label><label style="display:inline-flex;flex-direction:column;gap:4px;font-size:12px">聯賽<span class="leagueSelectWrap"><select id="navLeagueName" class="leagueSelect" aria-label="聯賽"></select></span></label><label style="display:inline-flex;flex-direction:column;gap:4px;font-size:12px">球季<span class="leagueSelectWrap"><select id="navLeagueSeason" class="leagueSelect" aria-label="球季"></select></span></label></span>數據管理系統</div>
+      <div class="meta" id="leagueMetaLabel">資料截至第 36 輪</div>
+    </div>
+    <nav class="navTabs" id="navTabs">
+      <button type="button" class="active" data-page="overview">總覽</button>
+      <button type="button" data-page="players">球員數據</button>
+      <button type="button" data-page="matches">賽事紀錄</button>
+    </nav>
+  </div>
+</div>
+
+<div class="container">
+
+  <!-- ========================= OVERVIEW PAGE ========================= -->
+  <section class="page active" id="page-overview">
+<section class="v17panel" id="v17Coverage"><h2>近期與賽季場均值比較</h2><div class="v17actions"><label>範圍 <select id="v17CoverageScope"><option value="league">目前聯賽</option><option value="team">目前選定球隊</option></select></label></div><p id="v17CoverageSummary"></p><div style="overflow:auto" id="v17CoverageRows"></div><details><summary>賽季缺漏場次</summary><div id="v17CoverageMissing"></div></details><p class="hint">最近 5 場包含於最近 10 場之內；不足指定場數時採用現有完賽。缺值不當作零，各項場均只按該期間已填報數據計算。每項橫條獨立縮放，只比較同一項目的三個期間。</p></section>
+    <div class="section" style="margin-top:0">
+      <div class="selectWrap">
+        <select id="teamSelect" aria-label="選擇球隊"></select>
+      </div>
+    </div>
+
+    <section class="hero" id="hero">
+      <div class="hero-top">
+        <div class="badgeWrap">
+          <div class="badge" id="badge">–</div>
+        </div>
+        <div class="hero-name">
+          <div class="team" id="teamName">–</div>
+          <div class="record" id="recordLine">–</div>
+        </div>
+        <div class="rankchip">
+          <span class="num" id="rankNum">–</span>
+          <span class="lbl">排名</span>
+          <div class="zonebar" id="zoneBar"></div>
+        </div>
+      </div>
+      <div class="hero-stats">
+        <div class="stat"><span class="num" id="statPts">–</span><span class="lbl">積分</span></div>
+        <div class="stat"><span class="num" id="statGF">–</span><span class="lbl">入球</span></div>
+        <div class="stat"><span class="num" id="statGA">–</span><span class="lbl">失球</span></div>
+        <div class="stat"><span class="num" id="statGD">–</span><span class="lbl">淨勝球</span></div>
+      </div>
+      <div class="mgrRow" id="mgrRow">
+        <div class="mgrPhotoWrap">
+          <div class="mgrPhoto" id="mgrPhoto">領隊</div>
+        </div>
+        <div class="mgrInfo">
+          <div class="mgrTop"><span class="mgrTag">領隊</span><span class="mgrName" id="mgrName">未設定</span><span class="mgrNameEn" id="mgrNameEn"></span></div>
+          <div class="mgrMeta" id="mgrMeta">點擊右側「編輯領隊」以填寫領隊資料</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section card">
+      <div class="form-block">
+        <div class="form-label">近 5 場戰績</div>
+        <div class="form-row" id="last5"></div>
+      </div>
+      <div class="form-block">
+        <div class="form-label">近 10 場戰績</div>
+        <div class="form-row" id="last10"></div>
+      </div>
+      <div class="nextmatch" id="nextMatch"></div>
+    </section>
+
+    <section class="section card">
+      <div class="trend-head">
+        <div class="section-title" style="margin-bottom:0"><h2>走勢圖</h2></div>
+        <div class="toggle" id="trendToggle">
+          <button type="button" class="active" data-mode="points">積分</button>
+          <button type="button" data-mode="rank">排名</button>
+        </div>
+      </div>
+      <div class="chartWrap"><canvas id="trendChart"></canvas></div>
+    </section>
+
+    <section class="section card">
+      <div class="section-title"><h2>入球時間分佈</h2><span class="hint" id="goalTimeHint"></span></div>
+      <div class="chartWrap"><canvas id="goalTimeChart"></canvas></div>
+    </section>
+
+    <section class="section card">
+      <div class="section-title"><h2>失球時間分佈</h2><span class="hint" id="concededTimeHint"></span></div>
+      <div class="chartWrap"><canvas id="concededTimeChart"></canvas></div>
+    </section>
+
+    <section class="section card">
+      <div class="section-title"><h2>比分分佈</h2><span class="hint" id="scoreDistHint"></span></div>
+      <div class="chartWrap" id="scoreDistChartWrap"><canvas id="scoreDistChart"></canvas></div>
+      <div class="legend">
+        <span><span class="dot" style="background:var(--win)"></span>勝</span>
+        <span><span class="dot" style="background:var(--draw)"></span>和</span>
+        <span><span class="dot" style="background:var(--loss)"></span>負</span>
+      </div>
+    </section>
+
+    <section class="section card">
+      <div class="section-title"><h2>單場入球數分佈</h2></div>
+      <div class="chartWrap"><canvas id="goalsBucketChart"></canvas></div>
+    </section>
+
+    <section class="section card">
+      <div class="section-title"><h2>單場入球數分佈（總入球）</h2><span class="hint">兩隊單場得分加總</span></div>
+      <div class="chartWrap"><canvas id="totalGoalsBucketChart"></canvas></div>
+    </section>
+
+    <section class="section card">
+      <div class="section-title">
+        <h2>半全場賽果</h2>
+        <span class="hint" id="htftHint"></span>
+      </div>
+      <div class="btnRow" style="margin-bottom:12px">
+        <button class="btn sm" type="button" id="htftModeTeam">球隊角度（勝／和／負）</button>
+        <button class="btn ghost sm" type="button" id="htftModeVenue">主客角度（主／和／客）</button>
+      </div>
+      <div id="htftWrap"></div>
+    </section>
+
+    <div class="split">
+      <section class="section card">
+        <div class="section-title"><h2>球隊射手榜</h2></div>
+        <div id="scorers"></div>
+        <div class="divider"></div>
+        <div class="section-title"><h2>球隊助攻榜</h2></div>
+        <div id="assists"></div>
+      </section>
+      <section class="section card">
+        <div class="section-title"><h2>近期賽事</h2></div>
+        <div id="matches"></div>
+      </section>
+    </div>
+
+    <section class="section card" id="standingsSection">
+      <div class="section-title"><h2><span id="tableLeagueName"></span>積分榜</h2><span class="hint" id="tableRoundHint">第 – 輪</span></div>
+      <div class="tableScroll">
+        <table class="league">
+          <thead><tr>
+            <th>排名</th><th>球隊</th><th>賽</th><th>勝</th><th>和</th><th>負</th>
+            <th>入</th><th>失</th><th>淨</th><th>分</th><th>近況</th>
+          </tr></thead>
+          <tbody id="leagueTableBody"></tbody>
+        </table>
+      </div>
+      <div class="legend" id="tableLegend"></div>
+      <div class="divider"></div>
+      <div class="roundInfo">排名走勢（點擊走勢圖或下方輪次，即時更新上方積分榜）</div>
+      <div class="chartWrap" style="height:180px"><canvas id="rankSpaghettiChart"></canvas></div>
+      <div class="roundScroller" id="roundScroller"></div>
+    </section>
+
+    <div class="split split3">
+      <section class="section lbCard lbGoals">
+        <div class="lbHead">
+          <div class="lbTitle">球員總射手榜</div>
+          <div class="lbSub" id="lbGoalsSub">全聯賽 · 依進球數排名</div>
+        </div>
+        <div class="lbList" id="leagueTopScorers"></div>
+      </section>
+      <section class="section lbCard lbAssists">
+        <div class="lbHead">
+          <div class="lbTitle">球員總助攻榜</div>
+          <div class="lbSub" id="lbAssistsSub">全聯賽 · 依助攻數排名</div>
+        </div>
+        <div class="lbList" id="leagueTopAssists"></div>
+      </section>
+      <section class="section lbCard lbMvp">
+        <div class="lbHead">
+          <div class="lbTitle">全場 MVP 排行榜</div>
+          <div class="lbSub" id="lbMvpSub">全聯賽 · 依 MVP 次數排名</div>
+        </div>
+        <div class="lbList" id="leagueTopMvps"></div>
+      </section>
+    </div>
+
+    <div class="split split3"><section class="section lbCard lbAssists"><div class="lbHead"><div class="lbTitle">球員紅牌榜</div><div class="lbSub" id="lbRedSub"></div></div><div class="lbList" id="lbRedList"></div></section><section class="section lbCard lbMvp"><div class="lbHead"><div class="lbTitle">球員黃牌榜</div><div class="lbSub" id="lbYellowSub"></div></div><div class="lbList" id="lbYellowList"></div></section><section class="section lbCard lbTime"><div class="lbHead"><div class="lbTitle">球員出場排行榜</div><div class="lbSub" id="lbMinutesSub"></div></div><div class="lbList" id="lbMinutesList"></div></section></div>
+    <section class="section card" id="teamCompareSection">
+      <div class="section-title"><h2>球隊對比</h2><span class="hint">左：目前選定球隊　·　右：自選對手</span></div>
+      <div class="teamCmpPick">
+        <div class="tcSide"><label>左側球隊（跟隨上方選擇）</label><div class="tcTeamName" id="tcLeftName">–</div></div>
+        <div class="tcVs">VS</div>
+        <div class="tcSide"><label>右側球隊</label><select id="tcRightSelect"></select></div>
+      </div>
+      <div id="teamCompareTableWrap"></div>
+    </section>
+  </section>
+
+  <!-- ========================= PLAYERS PAGE ========================= -->
+  <section class="page" id="page-players">
+    <div class="pageHead">
+      <h1>球員數據</h1>
+      <p>出場、進球、助攻、黃紅牌與上場時間將依「賽事紀錄」自動累計。</p>
+    </div>
+    <section class="section card">
+      <div class="section-title"><h2>球員名單</h2><span class="hint" id="playerCountHint"></span></div>
+      <div class="filters-row" style="margin-bottom:12px">
+        <div class="field"><label>球隊篩選</label><select id="playerTeamFilter"><option value="">全部球隊</option></select></div>
+        <div class="field"><label>位置篩選</label>
+          <select id="playerPosFilter">
+            <option value="">全部位置</option>
+            <option value="門將">門將</option>
+            <option value="後衛">後衛</option>
+            <option value="中場">中場</option>
+            <option value="前鋒">前鋒</option>
+            <option value="領隊">領隊</option>
+            <option value="助教">助教</option>
+          </select>
+        </div>
+        <div class="field grow"><label>搜尋（姓名／國籍）</label><input id="playerSearch" placeholder="輸入關鍵字…"></div>
+      </div>
+      <div class="tableScroll">
+        <table class="dataTable" id="playersTable">
+          <thead><tr>
+            <th class="left">球員</th><th data-sort="team">球隊</th><th data-sort="position">位置</th>
+            <th data-sort="nationality">國籍</th><th data-sort="age">年齡</th>
+            <th data-sort="apps">出場</th><th data-sort="goals">進球</th><th data-sort="assists">助攻</th>
+            <th data-sort="subIn" title="以後備身分上場的次數">被換入</th>
+            <th data-sort="subOut" title="上場後中途被換走的次數">被換出</th>
+            <th data-sort="benchUnused" title="列入後備但未上場的次數">備選未上</th>
+            <th data-sort="cards">黃／紅牌</th><th data-sort="minutes">時間</th>
+          </tr></thead>
+          <tbody id="playersTableBody"></tbody>
+        </table>
+      </div>
+      <div class="pager" id="playersPager"></div>
+    </section>
+
+    <section class="section card">
+      <div class="section-title"><h2>球員數據對比表</h2><span class="hint">選擇 2–4 位球員</span></div>
+      <div class="formGrid g4" style="grid-template-columns:repeat(2,1fr)">
+        <div class="field"><label>球員 1</label><select id="cmp1"><option value="">未選擇</option></select></div>
+        <div class="field"><label>球員 2</label><select id="cmp2"><option value="">未選擇</option></select></div>
+        <div class="field"><label>球員 3（選填）</label><select id="cmp3"><option value="">未選擇</option></select></div>
+        <div class="field"><label>球員 4（選填）</label><select id="cmp4"><option value="">未選擇</option></select></div>
+      </div>
+      <div id="cmpTableWrap" style="margin-top:14px"><div class="empty">請先選擇至少兩位球員</div></div>
+    </section>
+  </section>
+
+  <!-- ========================= MATCHES PAGE ========================= -->
+  <section class="page" id="page-matches">
+    <div class="pageHead">
+      <h1>賽事紀錄</h1>
+      <p>按輪次或球隊查看賽果與賽事資料。</p>
+    </div>
+    <section class="section card">
+      <div class="section-title"><h2>賽事列表</h2><span class="hint" id="matchCountHint"></span></div>
+      <div class="filters-row" style="margin-bottom:8px">
+        <div class="field"><label>輪次篩選</label><select id="matchRoundFilter"><option value="">全部輪次</option></select></div>
+        <div class="field"><label>球隊篩選</label><select id="matchTeamFilter"><option value="">全部球隊</option></select></div>
+        <div class="field grow"><label>搜尋</label><input id="matchSearch" placeholder="球隊、球場…"></div>
+      </div>
+      <div id="matchesListWrap"></div>
+      <div class="pager" id="matchesPager"></div>
+    </section>
+  </section>
+</div>
+<div class="matchTip" id="matchTip"></div>
+<div class="toast" id="toast"></div>
+<img id="avatarZoom" alt="">
+<dialog id="promptUpdate" style="background:var(--surface);color:var(--text);border:1px solid var(--line);border-radius:14px;padding:20px"><h2>聯賽網站有更新</h2><p>套用最新版本及資料？</p><button class="btn primary" id="apply">立即更新</button> <button class="btn" id="later">稍後</button></dialog><script>__UPDATES__</script><script id="catalog" type="application/json">__CATALOG__</script><script>__LEAGUE__</script></body></html>

@@ -2,7 +2,7 @@ const cacheName = 'league-public-__VERSION__';
 const base = self.registration.scope;
 self.addEventListener('install', e => e.waitUntil((async () => {
   const cache = await caches.open(cacheName);
-  for (const file of ['index.html','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png']) {
+  for (const file of ['index.html','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png',...__SEASON_FILES__]) {
     const url = new URL(file, base);
     const response = await fetch(url, {cache:'reload'});
     if (!response.ok) throw Error(file);
