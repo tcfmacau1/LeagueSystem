@@ -24,6 +24,12 @@ else:
                             for side,minute in detail['times'].get(match['id'],[])]
         league['logos']=crests.get(league['id'],{})
         league['players']=totals[league['id']]
+        for part in sorted((here/'portraits').glob(league['id']+'-*.json')):
+            for index,(name,team,photo) in json.loads(part.read_text()).items():
+                player=league['players'][int(index)]
+                if (player['nameZh'],player.get('team',''))!=(name,team):
+                    raise ValueError('球員相片與球季名單不符')
+                player['photo']=photo
         for player,number in zip(league['players'],detail['numbers'],strict=True):
             if number is not None:player['number']=number
 if not leagues:raise ValueError('備份缺少聯賽')

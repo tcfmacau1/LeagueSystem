@@ -1,5 +1,6 @@
 """Publish match results and season totals with no individual match records."""
 from collections import Counter, defaultdict
+import re
 
 def pick(row, fields):
     return {key:row[key] for key in fields.split() if row.get(key) not in ('', None)}
@@ -14,6 +15,9 @@ def player_totals(league):
         i = len(rows)
         row = pick(p,'nameZh nameEn team position number')
         row.setdefault('nameZh',p.get('nameEn',''))
+        photo=p.get('photo')
+        if isinstance(photo,str) and re.fullmatch(r'data:image/(?:png|jpeg|jpg|gif|webp);base64,[a-zA-Z0-9+/=]+',photo):
+            row['photo']=photo
         row['stats'] = Counter()
         rows.append(row)
         ids[p['id']] = i
