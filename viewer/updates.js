@@ -22,3 +22,15 @@ if('serviceWorker' in navigator){
  navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(r=>{reg=r;check()}).catch(()=>check());
 }else check();
 $('check').onclick=()=>check(true);setInterval(()=>{if(!document.hidden)check()},60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)check()});window.addEventListener('online',()=>check());
+
+function desktopPublisher(device, desktopPointer) {
+ return desktopPointer && !device.mobile && !(device.touch > 1 && device.platform === 'MacIntel') &&
+   !/Android|iPhone|iPad|iPod|Mobile/i.test(device.ua);
+}
+if (desktopPublisher({mobile:navigator.userAgentData?.mobile, touch:navigator.maxTouchPoints,
+ platform:navigator.platform, ua:navigator.userAgent}, matchMedia('(hover: hover) and (pointer: fine)').matches)) {
+ const link=document.createElement('a');
+ link.href='./league-desktop.zip';link.download='league-desktop.zip';link.className='btn';
+ link.textContent='更新聯賽網站';link.title='下載電腦版發佈工具';
+ $('check').after(link);
+}

@@ -68,3 +68,12 @@ for size in (180,192,512):
             line = (.18<a<.82 and (.225<b<.245 or .755<b<.775 or .49<b<.51)) or (.23<b<.77 and (.17<a<.19 or .81<a<.83)) or .083<((a-.5)**2+(b-.5)**2)**.5<.101
             pixels.extend((78,220,230) if line else (12,17,29))
     (out/f'icon-{size}.png').write_bytes(b'\x89PNG\r\n\x1a\n'+chunk(b'IHDR',struct.pack('>IIBBBBB',size,size,8,2,0,0,0))+chunk(b'IDAT',zlib.compress(pixels))+chunk(b'IEND',b''))
+
+# Package the native publisher separately from the mobile/offline shell.
+from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
+with ZipFile(out/'league-desktop.zip', 'w') as package:
+    for name in ('start.cmd', 'publish.py'):
+        data = (here/'desktop'/name).read_bytes()
+        if name.endswith('.cmd'):
+            data = data.replace(b'\r\n',b'\n').replace(b'\n',b'\r\n')
+        package.writestr(ZipInfo(name), data, compress_type=ZIP_DEFLATED)
