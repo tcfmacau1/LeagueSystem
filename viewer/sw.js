@@ -16,6 +16,7 @@ self.addEventListener('activate', e => e.waitUntil((async()=>{
 })()));
 self.addEventListener('fetch', e => {
   if(e.request.method!=='GET' || !e.request.url.startsWith(base) || e.request.url.includes('version.json')) return;
+  if (new URL(e.request.url).pathname.startsWith(new URL('publisher/',base).pathname)) return;
   e.respondWith((async()=>{
     const cache = await caches.open(cacheName);
     return await cache.match(e.request.mode==='navigate' ? new URL('index.html',base) : e.request) || fetch(e.request);

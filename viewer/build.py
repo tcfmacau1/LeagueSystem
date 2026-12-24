@@ -25,6 +25,8 @@ else:
         league['logos']=crests.get(league['id'],{})
         league['players']=totals[league['id']]
         for part in sorted((here/'portraits').glob(league['id']+'-*.json')):
+            if part.stem.rsplit('-', 1)[0] != league['id']:
+                continue
             for index,(name,team,photo) in json.loads(part.read_text()).items():
                 player=league['players'][int(index)]
                 if (player['nameZh'],player.get('team',''))!=(name,team):
@@ -77,3 +79,29 @@ with ZipFile(out/'league-desktop.zip', 'w') as package:
         if name.endswith('.cmd'):
             data = data.replace(b'\r\n',b'\n').replace(b'\n',b'\r\n')
         package.writestr(ZipInfo(name), data, compress_type=ZIP_DEFLATED)
+
+# Keep the updater online-only. Fingerprinted assets keep each browser tab on
+# a consistent version of the converter and publisher throughout an import.
+import os
+publisher = out / 'publisher'
+publisher.mkdir(exist_ok=True)
+assets = {}
+for name in ('github.js', 'worker.js', 'style.css', 'app.js', 'index.html'):
+    text = (here / 'publisher' / name).read_text(encoding='utf-8')
+    for original_name, asset_name in assets.items():
+        text = text.replace('./' + original_name, './' + asset_name)
+    path = Path(name)
+    asset = name if name == 'index.html' else path.stem + '-' + digest(text.encode()) + path.suffix
+    (publisher / asset).write_text(text, encoding='utf-8')
+    assets[name] = asset
+
+def git_blob_id(path):
+    data = path.read_bytes()
+    return hashlib.sha1(b'blob ' + str(len(data)).encode() + b'\0' + data).hexdigest()
+
+inputs = [here / name for name in ('fixtures.json','season-totals.json','season-details.json','club-crests.json')]
+inputs.extend(sorted((here / 'portraits').glob('*.json')))
+release = dict(record, version=version, commit=os.environ.get('GITHUB_SHA'),
+               splitSource=not source.exists(),
+               sources={p.relative_to(root).as_posix(): git_blob_id(p) for p in inputs if p.is_file()})
+(publisher / 'release.json').write_bytes(json.dumps(release,ensure_ascii=False,separators=(',',':')).encode())

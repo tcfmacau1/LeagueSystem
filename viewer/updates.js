@@ -30,7 +30,8 @@ function desktopPublisher(device, desktopPointer) {
 if (desktopPublisher({mobile:navigator.userAgentData?.mobile, touch:navigator.maxTouchPoints,
  platform:navigator.platform, ua:navigator.userAgent}, matchMedia('(hover: hover) and (pointer: fine)').matches)) {
  const link=document.createElement('a');
- link.href='./league-desktop.zip';link.download='league-desktop.zip';link.className='btn';
- link.textContent='更新聯賽網站';link.title='下載電腦版發佈工具';
+ link.href='./publisher/';link.target='_blank';link.rel='noopener noreferrer';link.className='btn';
+ link.textContent='更新聯賽網站';link.title='在電腦瀏覽器開啟發佈工具';
  $('check').after(link);
+ if (new URLSearchParams(location.search).get('open') === 'publisher') location.replace(link.href);
 }

@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; worker-src 'self'; style-src 'self'; connect-src 'self' https://api.github.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+<title>更新聯賽網站</title>
+<link rel="stylesheet" href="./style.css">
+<script type="module" src="./app.js"></script>
+</head>
+<body>
+<main>
+<a href="../" class="back">‹ 返回聯賽網站</a>
+<h1>更新聯賽網站</h1>
+<p id="intro">此工具供電腦使用。手機可返回網站查看聯賽數據。</p>
+<div id="desktop" hidden>
+<section>
+<label for="backup">選取完整 JSON 備份</label>
+<p>在電腦內讀取 league_system_full_backup.json，只將整理好的公開資料提交到 GitHub。</p>
+<input type="file" id="backup" accept=".json,application/json">
+</section>
+<section id="review" hidden>
+<h2>發佈前核對</h2>
+<p id="dates"></p>
+<div id="metrics"></div>
+<p id="changes"></p>
+<details><summary>查看各球季</summary>
+<table><thead><tr><th>球季</th><th>賽事</th><th>球員</th><th>有號碼</th><th>相片</th><th>會徽</th><th>有時間明細／總入球</th></tr></thead><tbody id="seasons"></tbody></table></details>
+<label class="warning" id="loss" hidden><input type="checkbox" id="ack"> <span id="lossText"></span></label>
+</section>
+<section id="authorization" hidden>
+<h2>發佈到 GitHub</h2>
+<p>目的地 <strong>tcfmacau1 / LeagueSystem · main</strong></p>
+<label for="token">GitHub 精細存取權杖</label>
+<p>在 GitHub 選 <b>Only select repositories → LeagueSystem</b>，授予 <b>Contents → Read and write</b>。權杖只在今次發佈時傳送至 GitHub。
+<a target="_blank" rel="noopener noreferrer" href="https://github.com/settings/personal-access-tokens/new?name=LeagueSystem%20publisher&amp;target_name=tcfmacau1&amp;expires_in=7&amp;contents=write">在 GitHub 建立權杖 ↗</a></p>
+<input type="password" id="token" autocomplete="off" spellcheck="false" placeholder="github_pat_…" aria-label="GitHub 精細存取權杖">
+<button id="publish" disabled>確認並發佈</button>
+</section>
+</div>
+<p role="status" id="status" aria-live="polite"></p>
+<a id="commit" target="_blank" rel="noopener noreferrer" hidden>在 GitHub 查看提交 ↗</a>
+<a id="action" href="https://github.com/tcfmacau1/LeagueSystem/actions/workflows/league-pages.yml" target="_blank" rel="noopener noreferrer" hidden>查看部署進度 ↗</a>
+</main>
+</body>
+</html>
