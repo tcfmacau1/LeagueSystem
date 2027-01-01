@@ -5,13 +5,54 @@ import re
 def pick(row, fields):
     return {key:row[key] for key in fields.split() if row.get(key) not in ('', None)}
 
-def player_totals(league):
+def mvp_summary(league, eligible):
+    """Group season awards by the original leaderboard identity, in first-award order."""
+    english = defaultdict(set)
+    by_id = {}
+    for p in eligible:
+        name = p.get('nameZh') or p['nameEn']
+        if p.get('nameEn'):
+            english[name].add(p['nameEn'])
+        by_id[p['id']] = p
+
+    groups = {}
+    recorded = 0
+    for match in league['matches']:
+        choice = match.get('mvp')
+        if choice in (None, ''):
+            continue
+        recorded += 1
+        player = by_id.get(choice) if isinstance(choice, (str, int, float)) else None
+        if player is None:
+            continue
+        name = player.get('nameZh') or player['nameEn']
+        en = player.get('nameEn') or ''
+        aliases = english[name]
+        key = (name, en or (next(iter(aliases)) if len(aliases) == 1 else ''))
+        try:
+            rnd = float(match.get('round') or 0)
+        except (ValueError, TypeError):
+            rnd = 0
+        row = groups.setdefault(key, {'count': 0})
+        row['count'] += 1
+        if 'round' not in row or rnd >= row['round']:
+            row.update(name=name, nameEn=en, team=player.get('team') or '', round=rnd)
+    leaders = [{k: row[k] for k in ('name', 'nameEn', 'team', 'count')} for row in groups.values()]
+    return {'recorded': recorded, 'leaders': leaders}
+
+
+def public_roster(league):
+    staff = {p['id'] for p in league['players'] if p.get('position') in ('領隊','助教')}
+    return [p for p in league['players'] if p['id'] not in staff and (p.get('nameZh') or p.get('nameEn'))]
+
+
+def player_totals(league, eligible=None):
+    if eligible is None:
+        eligible = public_roster(league)
     rows, ids = [], {}
     aliases = defaultdict(set)
     staff = {p['id'] for p in league['players'] if p.get('position') in ('領隊','助教')}
-    for p in league['players']:
-        if p['id'] in staff or not (p.get('nameZh') or p.get('nameEn')):
-            continue
+    for p in eligible:
         i = len(rows)
         row = pick(p,'nameZh nameEn team position number')
         row.setdefault('nameZh',p.get('nameEn',''))
@@ -84,5 +125,7 @@ def project(league,as_of=None):
     for m in league['matches']:
         match=pick(m,'id round date time venue home away hg ag htHg htAg homeXg awayXg homePoss awayPoss homeShots awayShots homeSot awaySot homeCorners awayCorners homePasses awayPasses homeSuccPasses awaySuccPasses')
         result['matches'].append(dict(match,goals=goal_times(m),cards=[],lineup={}))
-    result.update(publicTeamOnly=True, players=player_totals(league))
+    eligible = public_roster(league)
+    result.update(publicTeamOnly=True, players=player_totals(league, eligible),
+                  mvpSummary=mvp_summary(league, eligible))
     return result

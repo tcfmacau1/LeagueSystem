@@ -100,6 +100,39 @@ function bump(row, field, amount = 1) {
   if (row) row[field] = (row[field] || 0) + amount;
 }
 
+// Keep only season award counts and the name/club used by the original board.
+// The match's private roster ID is resolved before public players are renumbered.
+function mvpSummary(matches, originals, rows) {
+  const byId = new Map(), english = new Map(), groups = new Map();
+  for (const [i, p] of originals.entries()) {
+    const row = rows[i];
+    byId.set(p.id, row);
+    if (row.nameEn) {
+      if (!english.has(row.nameZh)) english.set(row.nameZh, new Set());
+      english.get(row.nameZh).add(row.nameEn);
+    }
+  }
+  let recorded = 0;
+  for (const m of matches) {
+    if (!present(m.mvp)) continue;
+    recorded++;
+    const p = byId.get(m.mvp);
+    if (!p) continue;
+    const aliases = english.get(p.nameZh);
+    const en = p.nameEn || (aliases?.size === 1 ? aliases.values().next().value : '');
+    const key = JSON.stringify([p.nameZh, en]);
+    const round = Number(m.round) || 0;
+    const group = groups.get(key) || {count:0, round:-Infinity};
+    group.count++;
+    if (round >= group.round) {
+      group.round = round;
+      group.display = {name:p.nameZh, nameEn:p.nameEn || '', team:p.team || ''};
+    }
+    groups.set(key, group);
+  }
+  return {recorded, leaders:Array.from(groups.values(), g => ({...g.display, count:g.count}))};
+}
+
 function matchData(m, stats) {
   const row = pick(m, matchFields);
   row.id = String(row.id);
@@ -152,7 +185,8 @@ async function seasonParts(league, files) {
   fixture.deductions = Object.fromEntries(Object.entries(league.deductions || {}).map(([t,v]) => [t,pick(v,'points reason')]));
   Object.assign(fixture, { players:[], managers:[], matches:[], publicTeamOnly:true });
   const { rows, originals, stats } = playersForSeason(league.players);
-  const details = {numbers:[], times:Object.create(null)};
+  const awards = mvpSummary(league.matches, originals, rows);
+  const details = {numbers:[], times:Object.create(null), mvpSummary:awards};
   const scored = [], publicPlayers = [], crests = Object.create(null);
   let totalGoals = 0, timed = 0, withNumber = 0, withPhoto = 0;
 
@@ -188,9 +222,10 @@ async function seasonParts(league, files) {
     publicPlayers.push(player);
   }
   flush();
-  const season = {...fixture, matches:scored, logos:crests, players:publicPlayers, hasSeasonTotals:true};
+  const season = {...fixture, matches:scored, logos:crests, players:publicPlayers, hasSeasonTotals:true, mvpSummary:awards};
   const counts = {matches:scored.length, players:rows.length, numbers:withNumber, photos:withPhoto,
-                  crests:Object.keys(crests).length, timed, goals:totalGoals};
+                  crests:Object.keys(crests).length, timed, goals:totalGoals,
+                  mvps:awards.leaders.reduce((n,p) => n+p.count,0), mvpRecorded:awards.recorded};
   return { fixture, rows, details, crests, season, counts };
 }
 
@@ -237,7 +272,7 @@ async function prepare(file, release) {
   const files = new Map(), checks = new Map(), summaries = [], fixtures = [];
   const totals = Object.create(null), crests = Object.create(null), details = Object.create(null);
   const old = new Map(release.leagues.map(l => [l.id,l]));
-  let changedMatches = 0, changedPlayers = 0;
+  let changedMatches = 0, changedPlayers = 0, changedMvpSeasons = 0;
   for (const [i,l] of leagues.entries()) {
     self.postMessage({type:'progress', text:'正在核對 ' + (i+1) + ' / ' + leagues.length + ' · ' + [l.name,l.season].join(' ')});
     let result;
@@ -253,12 +288,14 @@ async function prepare(file, release) {
     const previous = old.has(l.id) ? await liveSeason(old.get(l.id)) : {players:[],matches:[]};
     changedMatches += differences(previous.matches, season.matches, m => String(m.id));
     changedPlayers += differences(previous.players, season.players, p => JSON.stringify([p.team,p.nameZh]), true);
+    if (stable(previous.mvpSummary) !== stable(season.mvpSummary)) changedMvpSeasons++;
     old.delete(l.id);
   }
   for (const entry of old.values()) {
     const previous = await liveSeason(entry);
     changedMatches += previous.matches.length;
     changedPlayers += previous.players.length;
+    if (previous.mvpSummary) changedMvpSeasons++;
   }
   const selected = checks.has(currentLeagueId) ? currentLeagueId : leagues[0].id;
   files.set('viewer/fixtures.json', JSON.stringify({leagues:fixtures, currentLeagueId:selected, exportedAt:exportedAt ?? null}));
@@ -267,7 +304,7 @@ async function prepare(file, release) {
   files.set('viewer/season-totals.json', JSON.stringify(totals));
   const sources = Object.create(null);
   for (const [path, content] of files) sources[path] = await blobId(content);
-  return {files, sources, checks, summaries, changedMatches, changedPlayers, exportedAt,
+  return {files, sources, checks, summaries, changedMatches, changedPlayers, changedMvpSeasons, exportedAt,
           removed:Array.from(old.values(), l => [l.name,l.season].join(' '))};
 }
 

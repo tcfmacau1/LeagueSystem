@@ -53,7 +53,7 @@ def split(backup, viewer, project):
     unique(leagues, '球季')
     totals, details, crests, fixtures = {}, {}, {}, []
     expected = {}
-    counts = [0] * 6
+    counts = [0] * 8
     folder = viewer / 'portraits'
     folder.mkdir(exist_ok=True)
     for path in folder.glob('*.json'):
@@ -97,11 +97,13 @@ def split(backup, viewer, project):
             minutes += len(events)
             score += sum(int(m.get(k) or 0) for k in ('hg','ag'))
         totals[key] = people
-        details[key] = dict(numbers=numbers, times=times)
+        awards = row.pop('mvpSummary')
+        details[key] = dict(numbers=numbers, times=times, mvpSummary=awards)
         row.update(players=[], managers=[])
         fixtures.append(row)
-        expected[key] = (len(people), numbers, photo_count, set(badges), times)
-        for i, v in enumerate((len(row['matches']), len(people), photo_count, len(badges), minutes, score)):
+        expected[key] = (len(people), numbers, photo_count, set(badges), times, awards)
+        for i, v in enumerate((len(row['matches']), len(people), photo_count, len(badges), minutes, score,
+                               sum(p['count'] for p in awards['leaders']), awards['recorded'])):
             counts[i] += v
     feed = dict(leagues=fixtures, currentLeagueId=backup.get('currentLeagueId'), exportedAt=backup.get('exportedAt'))
     for name, data in zip(FILES, (feed, details, totals, crests), strict=True):
@@ -121,12 +123,12 @@ def verify_build(public, expected):
     hashes = {}
     for path in public.glob('season-*.json'):
         league = read(path)
-        n, numbers, photos, badges, times = expected.pop(league['id'])
+        n, numbers, photos, badges, times, awards = expected.pop(league['id'])
         players = league['players']
         actual = {m['id']: [['home' if e['team']==m['home'] else 'away', e['minute']] for e in m['goals']]
                   for m in league['matches'] if m['goals']}
         if (len(players), [p.get('number') for p in players], sum(bool(p.get('photo')) for p in players),
-            set(league['logos']), actual) != (n, numbers, photos, badges, times):
+            set(league['logos']), actual, league.get('mvpSummary')) != (n, numbers, photos, badges, times, awards):
             raise ValueError(f'{league["id"]} 發佈檔與備份不符')
         hashes[path.name] = hashlib.sha256(path.read_bytes()).hexdigest()
     if expected:
@@ -200,7 +202,7 @@ def main():
             if not run(root, 'git', 'diff', '--cached', '--name-only').strip():
                 messagebox.showinfo('更新聯賽網站', '備份與 GitHub 現有資料相同。')
                 return
-            matches, players, photos, crests, minutes, goals = counts
+            matches, players, photos, crests, minutes, goals, mvps, mvp_recorded = counts
             new_matches, new_people = public_rows(viewer)
             match_changes = changed_records(old_matches, new_matches, lambda m: (m['seasonId'], m['id']))
             player_changes = changed_records(old_people, new_people, lambda p: (p['seasonId'], p.get('team'), p['nameZh']))
@@ -208,7 +210,8 @@ def main():
 f'上次匯出：{previous.get("exportedAt")}\n本次匯出：{backup.get("exportedAt")}\n'
                        f'球季 {len(hashes)} 個｜賽事 {matches} 場｜球員名單 {players} 筆\n'
                        f'有號碼 {sum(n not in (None,"") for l in read(viewer/"season-details.json").values() for n in l["numbers"])} 筆'
-                       f'｜相片 {photos} 筆｜會徽 {crests} 筆\n有時間明細 {minutes} 球／總入球 {goals} 球')
+                       f'｜相片 {photos} 筆｜會徽 {crests} 筆\n有時間明細 {minutes} 球／總入球 {goals} 球\n'
+                       f'全場 MVP 已配對 {mvps}／已填 {mvp_recorded} 場')
             if removed:
                 summary += '\n本次會移除球季：' + ', '.join(sorted(removed))
             if not messagebox.askyesno('確認更新聯賽網站', summary+'\n\n要將以上資料公開發佈嗎？'):

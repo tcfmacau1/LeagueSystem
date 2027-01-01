@@ -1026,7 +1026,11 @@ function seasonRanks(field){
   return [...groups.values()].sort((a,b)=>b.count-a.count||a.name.localeCompare(b.name,'zh-Hant'));
 }
 function computeLeagueLeaders(){
-  if(STATE.hasSeasonTotals)return {scorers:seasonRanks('goals').slice(0,5),assists:seasonRanks('assists').slice(0,5),mvps:[]};
+  if(STATE.hasSeasonTotals){
+    const mvps = (STATE.mvpSummary?.leaders || []).slice()
+      .sort((a,b)=>b.count-a.count || a.name.localeCompare(b.name,'zh-Hant')).slice(0,5);
+    return {scorers:seasonRanks('goals').slice(0,5), assists:seasonRanks('assists').slice(0,5), mvps};
+  }
   // 依「中文名＋英文名」身分彙總全聯賽入球、助攻與全場 MVP，轉會不再拆成兩人。
   const goalAgg = {}, assistAgg = {}, mvpAgg = {};
   function bump(agg, key, entry){
@@ -1070,6 +1074,10 @@ function lbResolvePlayer(entry){
     if(byId) return byId;
   }
   if(entry.name){
+    if(Object.hasOwn(entry,'nameEn')){
+      return STATE.players.find(p=>p.nameZh===entry.name && (p.nameEn||'')===entry.nameEn
+        && (p.team||'')===(entry.team||'')) || null;
+    }
     const byTeamName = STATE.players.find(p=>p.team===entry.team && p.nameZh===entry.name);
     if(byTeamName) return byTeamName;
     const byName = STATE.players.find(p=>p.nameZh===entry.name);
@@ -1091,11 +1099,11 @@ function lbBadgeHTML(team){
 function lbRowHTML(entry, unit){
   const p = lbResolvePlayer(entry);
   const displayName = p ? p.nameZh : entry.name;
-  const nameEn = p && p.nameEn ? p.nameEn : '';
+  const nameEn = entry.nameEn || p?.nameEn || '';
   return `<div class="lbRow">
     ${lbAvatarHTML(entry)}
     <span class="lbMid">
-      <span class="lbNum">${entry.count}</span>
+      <span class="lbNum">${esc(entry.count)}</span>
       <span class="lbName">${esc(displayName)}${nameEn?` · ${esc(nameEn)}`:''}</span>
       <span class="lbTeamSub">${esc(entry.team||'')}</span>
     </span>
@@ -1190,9 +1198,20 @@ function renderLeagueLeaderboards(){
   document.getElementById('leagueTopAssists').innerHTML = assists.length
     ? assists.map(e=>lbRowHTML(e,'次')).join('')
     : `<div class="lbEmpty">暫無助攻紀錄</div>`;
+  const summary = STATE.mvpSummary;
+  let mvpEmpty = '暫無 MVP 紀錄';
+  if (STATE.hasSeasonTotals && !summary) mvpEmpty = '本版資料尚未匯入 MVP 統計';
+  if (summary) {
+    const matched = summary.leaders.reduce((n,p)=>n+p.count,0);
+    const missing = summary.recorded - matched;
+    if (missing > 0) {
+      document.getElementById('lbMvpSub').textContent += ' · '+missing+' 場 MVP 未能對應球員名單';
+      mvpEmpty = '暫無可對應的 MVP 紀錄';
+    }
+  }
   document.getElementById('leagueTopMvps').innerHTML = mvps.length
     ? mvps.map(e=>lbRowHTML(e,'次')).join('')
-    : `<div class="lbEmpty">暫無 MVP 紀錄</div>`;
+    : `<div class="lbEmpty">${mvpEmpty}</div>`;
 }
 
 /* ================= Main overview render ================= */

@@ -19,6 +19,8 @@ else:
     supplement=json.loads((here/'season-details.json').read_text())
     for league in leagues:
         detail=supplement[league['id']]
+        if 'mvpSummary' in detail:
+            league['mvpSummary'] = detail['mvpSummary']
         for match in league['matches']:
             match['goals']=[{'team':match[side],'minute':minute}
                             for side,minute in detail['times'].get(match['id'],[])]
@@ -38,6 +40,15 @@ if not leagues:raise ValueError('備份缺少聯賽')
 def digest(data):return hashlib.sha256(data).hexdigest()[:20]
 catalog=[]
 for league in leagues:
+    awards = league.get('mvpSummary')
+    if awards is not None:
+        leaders = awards['leaders']
+        recorded = awards['recorded']
+        if (not isinstance(leaders, list) or type(recorded) is not int
+                or any(not isinstance(r.get('name'), str) or not r['name']
+                       or type(r.get('count')) is not int or r['count'] <= 0 for r in leaders)
+                or not sum(r['count'] for r in leaders) <= recorded <= len(league['matches'])):
+            raise ValueError(f"{league['id']} 全場 MVP 次數與賽事數據不符")
     for i,player in enumerate(league['players']):
         player['id']=str(i+1)
     league['hasSeasonTotals']=True

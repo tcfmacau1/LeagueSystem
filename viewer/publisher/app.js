@@ -47,18 +47,19 @@ function review(p) {
   const total = {};
   const tbody = $('seasons');
   tbody.replaceChildren();
-  const fields = ['matches','players','numbers','photos','crests','timed','goals'];
+  const fields = ['matches','players','numbers','photos','crests','timed','goals','mvps','mvpRecorded'];
   for (const {label, counts} of p.summaries) {
     for (const k of fields) total[k] = (total[k] || 0) + counts[k];
     const tr = tbody.insertRow();
-    for (const value of [label,...fields.slice(0,5).map(k => counts[k]),counts.timed+' / '+counts.goals]) {
+    for (const value of [label,...fields.slice(0,5).map(k => counts[k]),counts.timed+' / '+counts.goals,counts.mvps+' / '+counts.mvpRecorded]) {
       tr.insertCell().textContent = value;
     }
   }
   const metrics = $('metrics');
   metrics.replaceChildren();
   for (const [label,value] of [['球季',p.summaries.length],['賽事',total.matches],['球員名單',total.players],
-    ['有號碼',total.numbers],['相片',total.photos],['會徽',total.crests],['有時間明細／總入球',total.timed+' / '+total.goals]]) {
+    ['有號碼',total.numbers],['相片',total.photos],['會徽',total.crests],['有時間明細／總入球',total.timed+' / '+total.goals],
+    ['全場 MVP（已配對／已填）',total.mvps+' / '+total.mvpRecorded]]) {
     const span = document.createElement('span'), count = document.createElement('b');
     count.textContent = value;
     span.append(label+' ',count);
@@ -66,7 +67,7 @@ function review(p) {
   }
   $('dates').textContent = '匯出時間（澳門）：目前網站 ' + readableTime(release.exportedAt) + '　／　本次備份 ' + readableTime(p.exportedAt);
   $('changes').textContent = '與網站相比，' + p.changedMatches + ' 場賽事及 ' + p.changedPlayers
-    + ' 筆球員名單有變更（包括增減及相片重新編碼）。';
+    + ' 筆球員名單有變更（包括增減及相片重新編碼）。全場 MVP 統計有變更的球季：' + p.changedMvpSeasons + ' 個。';
   const warnings = [];
   if (Date.parse(p.exportedAt) < Date.parse(release.exportedAt)) warnings.push('本次備份較網站資料舊');
   if (p.removed.length) warnings.push('將移除球季：' + p.removed.join('、'));
